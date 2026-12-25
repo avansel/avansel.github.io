@@ -36,7 +36,7 @@ if(container){
 var container = document.querySelector('#pano-multires-16-levels')
 if(container){
   params = [...Array(16).keys()].map(i => ({ tileSize: 512, size: 512 * 2 ** i })).map((item, i) => (i == 0 ? {fallback: true, ...item} : item))
-  source = () => (s, l, x, y) => `https://dev-api.trvi.tours/tile?size=512&total=1024&side=${s}&x=${x}&y=${y}&level=${l}`
+  source = () => (s, l, x, y) => `https://tiles.grinev.studio/tile?size=512&total=1024&side=${s}&x=${x}&y=${y}&level=${l}`
   new Avansel(container)
     .multires(params, source)
     .start()

@@ -17,7 +17,7 @@ Using a text editor, fill the file with these contents:
 <head>
     <script async src="https://unpkg.com/es-module-shims@1.3.6/dist/es-module-shims.js"></script>
     <script type="importmap">
-        { "imports": { "avansel": "https://unpkg.com/avansel@0.0.12/build/avansel.js" } }
+        { "imports": { "avansel": "https://unpkg.com/avansel@0.0.17/build/avansel.js" } }
     </script>
     <style>html,body,#pano{width: 100vw; height: 100vh; margin: 0px; padding: 0px;</style>
 </head>
@@ -64,7 +64,7 @@ Include the panorama viewer to your website <head> or via import in your project
 <script type="importmap">
     {
         "imports": {
-            "avansel": "https://unpkg.com/avansel@0.0.12/build/avansel.js"
+            "avansel": "https://unpkg.com/avansel@0.0.17/build/avansel.js"
         }
     }
 </script>

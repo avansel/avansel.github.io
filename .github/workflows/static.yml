@@ -1,9 +1,7 @@
 name: Deploy static content to Pages
-
 on:
   push:
-    branches: ["main"]
-
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,7 +10,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: "pages"
+  group: pages
   cancel-in-progress: true
 
 jobs:
@@ -22,33 +20,28 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout
-        uses: actions/checkout@v3
-      - name: Setup Pages
-        uses: actions/configure-pages@v2
-
-      - name: Setup PHP, with composer and extensions
-        uses: shivammathur/setup-php@v2
+      - uses: actions/checkout@v7
+      - uses: actions/configure-pages@v6
+      - uses: actions/setup-node@v7
         with:
-          php-version: 8.1
-          coverage: none # remove xdebug
-
-      - name: Install Composer dependencies
-        run: composer install --prefer-dist --no-interaction --no-progress
-
-      - name: Npm install
-        run: npm install
-      
-      - name: Npm run prod
-        run: npm run prod
-
-      - name: Build
-        run: vendor/bin/jigsaw build production  
-
-      - name: Upload artifact
-        uses: actions/upload-pages-artifact@v1
+          node-version: 22
+          cache: npm
+      - uses: shivammathur/setup-php@v2
         with:
-          path: 'build_production'
-      - name: Deploy to GitHub Pages
+          php-version: '8.3'
+          coverage: none
+      - run: composer install --prefer-dist --no-interaction --no-progress
+      - run: npm ci
+      - run: npm run prod
+        env:
+          NODE_OPTIONS: --no-experimental-require-module
+      - run: vendor/bin/jigsaw build production
+      - name: Verify the published 16-level example
+        run: |
+          test -s build_production/examples/multires-2/index.html
+          grep -q 'tiles.grinev.studio/tile' build_production/assets/build/js/main.js
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build_production
+      - uses: actions/deploy-pages@v5
         id: deployment
-        uses: actions/deploy-pages@v1
