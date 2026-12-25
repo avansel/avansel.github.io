@@ -5,9 +5,14 @@
     <div class="example-top">
         <a class="glass-btn" href="/examples/" aria-label="Back to examples" title="All examples"><svg class="icon rotate-180"><use href="#arrow"/></svg></a>
         <h1 class="demo-title">{{ $page->heading }}</h1>
+        @if ($page->demo === 'tweens')
+            <div class="motion-tools">@include('_partials.controls')</div>
+        @endif
         <a class="glass-btn ml-auto" href="/documentation/#{{ $page->sectionId }}" title="View documentation" aria-label="View documentation"><svg class="icon"><use href="#code"/></svg></a>
     </div>
-    @if ($page->demo !== 'grid')
+    @if ($page->demo === 'tweens')
+        @include('_partials.tweens')
+    @elseif ($page->demo !== 'grid')
         <div class="example-bottom">
             @if ($page->demo === 'tour')
                 <div class="scene-control" role="group" aria-label="Tour scenes">

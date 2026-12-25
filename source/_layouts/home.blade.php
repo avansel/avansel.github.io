@@ -4,8 +4,8 @@
     <div id="pano-home" class="pano" aria-label="Drag to explore the landscape"></div>
     <div class="hero-shade pointer-events-none absolute inset-0"></div>
     <div class="wrap hero-info pointer-events-none relative flex h-full flex-col justify-center pb-16 text-white">
-        <a href="https://github.com/avansel/viewer/releases/tag/v0.3.2" class="release-label pointer-events-auto mb-5 inline-flex w-fit items-center gap-2.5 text-white hover:underline">
-            <span class="h-2 w-2 rounded-full bg-[#99f6de]"></span> Open source <span class="text-white/60">/</span> v0.3.2
+        <a href="https://github.com/avansel/viewer/releases/tag/v0.4.0" class="release-label pointer-events-auto mb-5 inline-flex w-fit items-center gap-2.5 text-white hover:underline">
+            <span class="h-2 w-2 rounded-full bg-[#99f6de]"></span> Open source <span class="text-white/60">/</span> v0.4.0
         </a>
         <h1 class="hero-title">Avansel Viewer</h1>
         <p class="mt-5 max-w-[515px] text-pretty text-lg font-medium leading-relaxed text-white/95 md:text-[21px]">A JavaScript viewer for 360° panoramas and interactive virtual tours.</p>
@@ -45,7 +45,7 @@
             <pre><code class="language-html">&lt;div id="pano" style="height: 420px"&gt;&lt;/div&gt;
 &lt;script type="module"&gt;
   import { Avansel } from
-    'https://avansel.github.io/assets/build/avansel-0.3.2/avansel.js'
+    'https://avansel.github.io/assets/build/avansel-0.4.0/avansel.js'
 
   new Avansel(document.querySelector('#pano'))
     .sphere('/panorama.jpg')

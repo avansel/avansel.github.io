@@ -1,7 +1,7 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.3.2 documentation"
+title: "Avansel Viewer 0.4.0 documentation"
 description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
 ---
 
@@ -18,7 +18,7 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.3.2/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.4.0/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
@@ -30,10 +30,10 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 
 ### npm <a id="npm"></a>
 
-Install the [0.3.2 release](https://github.com/avansel/viewer/releases/tag/v0.3.2) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.4.0 release](https://github.com/avansel/viewer/releases/tag/v0.4.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.3.2/avansel-0.3.2.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.4.0/avansel-0.4.0.tgz
 ```
 
 ```js
@@ -45,7 +45,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.3.2/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.4.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -92,7 +92,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.3.2/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.4.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -123,6 +123,96 @@ viewer.canvas.addEventListener('panoClick', ({detail}) => {
 ```
 
 A click or a tap emits one `panoClick`. Moving the camera emits `cameraMove` and changing zoom emits `fovChanged`. Screen coordinates are in viewport pixels.
+
+## Tween animations <a id="tweens"></a>
+
+[Open the interactive example](/examples/tweens/). Start with **All channels** to cross the longitude seam while a hotspot moves and a screen label slides. **Retarget** reverses the selected channels from their displayed values. Try **Pause**, **Resume**, **Cancel** and **Switch scene**. Drag or zoom while playing to take control of the camera. The velocity readout and blend bar are independent numbers. They do not drive automatic rotation or scene transitions.
+
+### Camera motion
+
+`viewer.animateView(view, options)` starts one camera animation and returns a `TweenHandle`. Give it any subset of `lng`, `lat` and `fov` in degrees. Missing fields stay at their displayed values. A new call replaces the entire camera animation, including paused or delayed motion.
+
+* The default `longitude: 'shortest'` crosses 350° → 10° by moving forward 20°. A 180° tie goes in the decreasing direction. Use `longitude: 'direct'` for an unwrapped destination, for example 350° → 730° travels forward 380°. `getView().lng` stays in [0, 360).
+* Latitude is clamped to −90° through 90°. Vertical FOV is clamped to the current panorama’s minimum and 130°. The minimum starts at 0.0055° and depends on the viewport and image resolution after loading. Wait for `panoLoad` before choosing a destination.
+* Primary pointer down, pinch, wheel and `setView` cancel the camera channel. A call during an active pointer gesture throws. `cameraMove`, `fovChanged` and the detail-free `viewChanged` signal continue to update projections and visible tiles. A resize can also emit `viewChanged`.
+* `withTween(true)` (the default) smooths mouse dragging, wheel input and `setView(view, true)` exponentially. `withTween(false)` applies them immediately. `setView(view)` is immediate in either mode. Explicit animations use their own duration in both modes.
+
+### Timing and easing
+
+Supply `duration` in seconds and an optional `delay` in seconds (default 0). Both must be finite and nonnegative. Duration 0 writes the final value synchronously if there is no delay. Otherwise the final value is applied as the delay expires. With a positive duration, call `viewer.start()` to advance the clock. Hidden time is skipped and each visible frame advances at most 0.1 seconds, so stalls extend wall-clock duration.
+
+`easing` defaults to `linear`. The exported `easings` object contains these presets.
+
+* `linear` keeps constant speed.
+* `easeInQuad`, `easeInCubic`, `easeInSine`, `easeInExpo` start slowly.
+* `easeOutQuad`, `easeOutCubic`, `easeOutSine`, `easeOutExpo` slow down at the end.
+* `easeInOutQuad`, `easeInOutCubic`, `easeInOutSine`, `easeInOutExpo` accelerate and then decelerate.
+
+A custom function such as `easing: t => t * t` receives normalized time from 0 to 1. Return a finite progress value in that range unless deliberate overshoot is safe for your target. The exact endpoint bypasses custom easing and interpolation.
+
+### Numeric channels and lifecycle
+
+`viewer.animate(target, channel, options)` schedules a scalar or group of numeric values on the same render loop. The target is an object used for identity. The channel is a nonempty string. Give `from` and `to` finite numbers or matching nonempty records of finite numbers. The viewer snapshots both endpoints. Write the result to the target in `update(value)`. For example, supply `interpolate: (a, b, t) => a * (b / a) ** t` for geometric interpolation between two positive numbers.
+
+A new writer replaces only the matching target and channel. Different channels run together, so give each property one owner. Pass the hotspot button or polygon element as the target for automatic cancellation on removal. Before removing your own label, call `viewer.cancelAnimations(label)`. For a separate clock outside Viewer, create `new Tweens()`, call `start(target, channel, options)`, supply elapsed seconds to `tick(delta)` and use `cancel(target?, channel?)` to cancel matching jobs. Import `Tweens` from the same module as `Avansel`.
+
+* Both viewer methods start immediately. A handle’s `state` is `running`, `paused`, `completed` or `cancelled`. Use `pause()` and `resume()` to freeze and continue the delay or motion. `cancel()` leaves the displayed value in place. Completed and cancelled handles cannot restart.
+* Optional `onComplete()` and `onCancel()` are mutually exclusive and run at most once, possibly before the call returns. `viewer.stop()`, `destroy()` and scene replacement cancel viewer jobs. Navigation cancels on request and clears any intervening jobs when the replacement is ready. Failed loads leave the previous image visible without restarting cancelled motion.
+* Invalid timing, values, channels or callback types and unknown presets throw before replacing a valid animation. Errors inside an active easing, interpolator or update cancel that channel and are reported to the browser. Starting a viewer animation after destruction throws.
+
+### Copy and run
+
+Save this as `index.html` and serve it over HTTP or HTTPS. The same API is available through `import { Avansel } from 'avansel'` with a bundler. The [full demo source](https://github.com/avansel/avansel.github.io/blob/main/source/_assets/js/tweens.js) also shows separate position and appearance channels.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Animate a camera and a hotspot</title>
+<style>#view { height: 65vh } button { padding: 12px }</style>
+<div id="view"></div>
+<button id="play" disabled>Play</button>
+<button id="stop">Cancel</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.4.0/avansel.js'
+
+  const host = document.querySelector('#view')
+  const viewer = new Avansel(host)
+  const play = document.querySelector('#play')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  let jobs = []
+  const cancel = () => jobs.forEach(job => job.cancel())
+  document.querySelector('#stop').onclick = cancel
+  viewer.canvas.addEventListener('panoLoad', () => {
+    viewer.addHotspot({id:'pin', label:'Play again', lat:0, lng:90})
+    const pin = host.querySelector('.avansel-hotspot')
+    play.disabled = false
+    play.onclick = () => {
+      cancel()
+      viewer.setView({lng:90, lat:0, fov:80})
+      viewer.updateHotspot('pin', {lat:0, lng:90})
+      const timing = {duration:reduced.matches ? 0 : 2, easing:'easeInOutCubic'}
+      jobs = [
+        viewer.animateView({lng:120, lat:5, fov:70}, timing),
+        viewer.animate(pin, 'position', {
+          ...timing, from:{lat:0, lng:90}, to:{lat:5, lng:120},
+          update: position => viewer.updateHotspot('pin', position)
+        })
+      ]
+    }
+    viewer.canvas.addEventListener('hotspotClick', () => play.click())
+  }, {once:true})
+  viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
+</script>
+</html>
+```
+
+### Input and accessibility
+
+Use a WebGL-capable browser with ES modules and Pointer Events. The demo provides native buttons and selects, keyboard focus and a status message. Focus the panorama to use the arrow keys, +, − and Home. The demo defaults to **Instant** when the operating system requests reduced motion. Selecting a duration opts into movement. The library leaves this choice to your application. Offer a way to stop motion and keep essential information available without animation.
+
+The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 with software WebGL. Those engine versions describe test coverage. Minimum browser versions have not been established. Touch emulation cannot establish physical device compatibility. Verify the target browser and GPU before deployment, especially Safari on macOS, iPhone and iPad, Chrome on Android, and Edge on Windows.
 
 ## Virtual tours <a id="tour"></a>
 

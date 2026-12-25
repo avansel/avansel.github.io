@@ -2,6 +2,7 @@ import './interface'
 import './code'
 import { Avansel } from 'avansel'
 import { bindControls } from './controls'
+import { tweenDemo } from './tweens'
 
 function mount(id, setup) {
   const host = document.getElementById(id)
@@ -96,6 +97,8 @@ function tour(viewer, scenes) {
   bindControls(viewer, Object.fromEntries(scenes.map(scene=>[scene.id,scene.view || front])))
   viewer.setScenes(scenes)
 }
+
+mount('pano-tweens', viewer => tweenDemo(viewer, park, canyon))
 
 mount('pano-home', viewer => {
   const small = viewer.container.clientWidth < 690

@@ -37,13 +37,20 @@ jobs:
           NODE_OPTIONS: --no-experimental-require-module
       - run: vendor/bin/jigsaw build production
       - run: npm run check
+      - run: npx playwright install --with-deps chromium firefox webkit
+      - run: xvfb-run -a npm run test:tweens
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
       - name: Verify modules and examples
         run: |
           test -s build_production/examples/multires-2/index.html
           test -s build_production/examples/tour/index.html
           cmp build_production/assets/build/avansel-0.3.0/avansel.js node_modules/avansel-previous/build/avansel.js
           cmp build_production/assets/build/avansel-0.3.1/avansel.js node_modules/avansel-previous/build/avansel.js
-          cmp build_production/assets/build/avansel-0.3.2/avansel.js node_modules/avansel/build/avansel.js
+          cmp build_production/assets/build/avansel-0.3.2/avansel.js node_modules/avansel-032/build/avansel.js
+          cmp build_production/assets/build/avansel-0.4.0/avansel.js node_modules/avansel/build/avansel.js
+          test -s build_production/examples/tweens/index.html
+          grep -q 'id="tweens"' build_production/documentation/index.html
           grep -q 'id="convert"' build_production/documentation/index.html
           grep -q 'tiles.grinev.studio/tile' build_production/assets/build/js/main.js
       - uses: actions/upload-pages-artifact@v5
