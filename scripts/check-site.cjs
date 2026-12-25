@@ -1,0 +1,26 @@
+const fs = require('node:fs')
+const path = require('node:path')
+const assert = require('node:assert/strict')
+const root = path.resolve('build_production')
+const origin = 'https://avansel.github.io'
+const pages = fs.readdirSync(root,{recursive:true}).filter(file=>file.endsWith('.html'))
+let count = 0
+for (const page of pages) {
+  const html = fs.readFileSync(path.join(root,page),'utf8')
+  const base = new URL(page.replace(/index\.html$/,''),origin)
+  for (const [,value] of html.matchAll(/<(?:a|img|link|script|use)\b[^>]*?\s(?:href|src)="([^"]+)"/g)) {
+    const url = new URL(value,base)
+    if (url.origin !== origin) continue
+    const file = path.join(root,url.pathname,url.pathname.endsWith('/') ? 'index.html' : '')
+    assert(fs.existsSync(file),page+' links to a missing file '+value)
+    if (url.hash) {
+      const id = decodeURIComponent(url.hash.slice(1))
+      assert(fs.readFileSync(file,'utf8').includes('id="'+id+'"'),page+' links to a missing anchor '+value)
+    }
+    count++
+  }
+}
+for (const name of ['hotspots','polygons','tour','sphere','multires-1','multires-2']) {
+  assert(pages.includes('examples/'+name+'/index.html'), 'Missing example '+name)
+}
+console.log('Checked',count,'local references across',pages.length,'pages.')

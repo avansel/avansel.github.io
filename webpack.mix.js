@@ -1,20 +1,21 @@
-const mix = require('laravel-mix');
-require('laravel-mix-jigsaw');
-
-mix.disableSuccessNotifications();
-mix.setPublicPath('source/assets/build');
-
+const mix = require('laravel-mix')
+require('laravel-mix-jigsaw')
+mix.disableSuccessNotifications()
+mix.setPublicPath('source/assets/build')
 mix.jigsaw()
-    .js('source/_assets/js/main.js', 'js')
-    .css('source/_assets/css/main.css', 'css', [
-        require('postcss-import')
-    ])
-    .options({
-        processCssUrls: false,
-    })
-    .version();
+  .js('source/_assets/js/main.js', 'js')
+  .postCss('source/_assets/css/main.css', 'css', [require('tailwindcss')])
+  .options({processCssUrls:false})
+  .version()
 
-// Publish the exact same standalone ES module used in the examples.
-const viewerPath = 'source/assets/build/avansel-0.3.0/';
-mix.copy('node_modules/avansel/build/avansel.js', viewerPath + 'avansel.js');
-mix.copy('node_modules/avansel/build/avansel.js.map', viewerPath + 'avansel.js.map');
+for (const font of ['manrope','jetbrains-mono']) {
+  const base = 'node_modules/@fontsource-variable/' + font
+  mix.copy(base+'/files/'+font+'-latin-wght-normal.woff2','source/assets/build/fonts/'+font+'.woff2')
+  mix.copy(base+'/LICENSE','source/assets/build/fonts/'+font+'-license.txt')
+}
+// 0.3.1 updates metadata only. Keep the published 0.3.0 module URL working.
+for (const version of ['0.3.0', '0.3.1']) {
+  for (const file of ['avansel.js', 'avansel.js.map']) {
+    mix.copy('node_modules/avansel/build/'+file,'source/assets/build/avansel-'+version+'/'+file)
+  }
+}

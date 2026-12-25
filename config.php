@@ -6,7 +6,7 @@ return [
     'production' => false,
     'baseUrl' => '/',
     'title' => 'Avansel Viewer',
-    'description' => 'Free Easy to use Opensource JavaScript Three.js based panorama / virtual tours viewer.',
+    'description' => 'Open-source JavaScript viewer for 360° panoramas and virtual tours.',
     'collections' => [
         
     ],

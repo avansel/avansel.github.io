@@ -1,13 +1,13 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.3.0 documentation"
+title: "Avansel Viewer 0.3.1 documentation"
 description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
 ---
 
 # Quick start <a id="start-here"></a>
 
-Save this page as `index.html` and serve it over HTTP or HTTPS. Drag to look around and scroll or pinch to zoom. The viewer needs WebGL and a container with a nonzero height.
+Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-screen examples, drag to look around and scroll or pinch to zoom. The viewer needs WebGL and a container with a nonzero height.
 
 ```html
 <!doctype html>
@@ -18,7 +18,7 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. Drag to look aro
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.3.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.3.1/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
@@ -30,10 +30,10 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. Drag to look aro
 
 ### npm <a id="npm"></a>
 
-Install the [0.3.0 release](https://github.com/avansel/viewer/releases/tag/v0.3.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.3.1 release](https://github.com/avansel/viewer/releases/tag/v0.3.1) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.3.0/avansel-0.3.0.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.3.1/avansel-0.3.1.tgz
 ```
 
 ```js
@@ -45,19 +45,19 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.3.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.3.1/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
 ### Sphere <a id="sphere"></a>
 
-Use a 2:1 equirectangular image. This is the simplest option for a photo that fits into one GPU texture.
+Use a 2:1 equirectangular image. A single photo works well when it fits into one GPU texture. [Open the sphere in full screen](/examples/sphere/).
 
 ```js
 viewer.sphere('/assets/images/park.jpg')
 ```
 
-<div id="pano-sphere" style="height: 400px;" class="mb-3"></div>
+<div id="pano-sphere" style="height: 400px;" class="doc-pano"></div>
 
 The default orientation preserves existing tours. Use `viewer.sphere(url, {align:'center'})` to put the center of the JPEG on the front face of a cube created with the converter below. For other converters, add a `yawOffset` in degrees.
 
@@ -78,7 +78,7 @@ viewer.multires(levels, () => (face, level, x, y) =>
 )
 ```
 
-<div id="pano-multires" style="height: 400px;" class="mb-3"></div>
+<div id="pano-multires" style="height: 400px;" class="doc-pano"></div>
 
 The resolver receives a face, a zero-based level, a column and a row. The top-left tile is (0, 0). Only this example's directory names start at 1. Use up to 16 levels with increasing face sizes.
 
@@ -92,7 +92,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.3.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.3.1/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -124,9 +124,9 @@ viewer.canvas.addEventListener('panoClick', ({detail}) => {
 
 A click or a tap emits one `panoClick`. Moving the camera emits `cameraMove` and changing zoom emits `fovChanged`. Screen coordinates are in viewport pixels.
 
-## Tours and hotspots <a id="tour"></a>
+## Virtual tours <a id="tour"></a>
 
-[Open the two-scene tour](/examples/tour/). Click the highlighted river or the button to change scenes. Each scene can specify its own view and navigation targets.
+[Explore the three-scene tour](/examples/tour/). Click the highlighted river or the button to change scenes. Each scene can specify its own view and navigation targets. Here is a two-scene version to start with.
 
 ```js
 viewer.setScenes([
@@ -140,11 +140,22 @@ viewer.setScenes([
 
 A tiled scene uses `type:'multires'`, `levels` and `source`. Call `goToScene(id)` to switch and `getSceneId()` to read the current scene. The viewer keeps the old scene visible until the replacement is ready. Listen for `sceneChanged` to read `detail.previous` and `detail.id`.
 
+### Hotspots <a id="hotspots"></a>
+
+[Explore the park with interactive hotspots](/examples/hotspots/). A hotspot can link to a new scene or open information about a point. After a panorama has loaded, add a labeled point and handle its click on the canvas.
+
+```js
+viewer.addHotspot({id:'pond', label:'Pond', lat:-13, lng:351})
+viewer.canvas.addEventListener('hotspotClick', ({detail}) => {
+  if (detail.id === 'pond') console.log('The pond is beside the path.')
+})
+```
+
 Use `addHotspot(marker)`, `updateHotspot(id, changes)` and `removeHotspot(id)` for the active scene. Customize the buttons with `.avansel-hotspot`.
 
 ### Polygons <a id="polygons"></a>
 
-Add a region to the active scene after it loads, or include an array of `polygons` in the scene definition. List corners in order within a hemisphere. Edges follow short arcs across longitude zero.
+[Select regions in the canyon](/examples/polygons/). Add a region to the active scene after it loads, or include an array of `polygons` in the scene definition. List corners in order within a hemisphere. Edges follow short arcs across longitude zero.
 
 ```js
 viewer.addPolygon({

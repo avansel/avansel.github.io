@@ -1,25 +1,13 @@
-<nav class="navbar bg-light navbar-expand-lg">
-  <div class="container">
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse" id="navbarSupportedContent">
-    <span class="navbar-text">
-        Partners: 
-      </span>
-    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
-    <li class="nav-item">
-          <a class="nav-link" href="https://avansel.com">Avansel</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="https://equip.avansel.com">Avansel Equipment</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="https://github.com/avansel/viewer">Avansel Viewer</a>
-        </li>
-        <li class="nav-item">
-          <a class="nav-link" href="https://truevirtualtours.com">TrueVirtualTours</a>
-        </li>
-      </ul>
+<footer class="border-t border-slate-200 dark:border-white/10">
+  <div class="wrap flex flex-col gap-5 py-8 text-sm md:flex-row md:items-center md:justify-between">
+    <div class="flex items-center gap-4">
+      <a href="/" class="brand !text-xl"><img src="/assets/avansel.svg" alt="" width="30" height="30">Avansel</a>
+      <a href="https://github.com/avansel/viewer/blob/main/LICENSE" class="muted hover:underline">MIT License</a>
+    </div>
+    <nav aria-label="Footer" class="flex flex-wrap items-center gap-x-6 gap-y-3 font-semibold">
+      <a href="/documentation/">Documentation</a><a href="/examples/">Examples</a><a href="/partners/">Partners</a>
+      <a href="https://github.com/avansel/viewer/issues">Issues</a>
+      <a class="flex items-center gap-1.5" href="https://grinev.studio/">Grinev Studio <svg class="icon size-3.5"><use href="#diagonal"/></svg></a>
+    </nav>
   </div>
-</nav>
+</footer>

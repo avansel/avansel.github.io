@@ -1,32 +1,23 @@
-<!DOCTYPE html>
-<html lang="{{ $page->language ?? 'en' }}">
-    <head>
-    <meta charset="utf-8">
-        <meta name="viewport" content="width=device-width, initial-scale=1">
-        <link rel="canonical" href="{{ $page->getUrl() }}">
-        <meta name="description" content="{{ $page->description }}">
-        <title>{{ $page->title }}</title>
-        <link rel="stylesheet" href="{{ mix('css/main.css', 'assets/build') }}">
-        <script defer src="{{ mix('js/main.js', 'assets/build') }}"></script>
-        <link rel="stylesheet" href="//unpkg.com/@highlightjs/cdn-assets@11.6.0/styles/tokyo-night-dark.min.css">
-    </head>
-    <body class="min-vh-100">
-        <div class="d-flex flex-column justify-content-between min-vh-100">
-            <div>
-                @include('_partials.header-menu')
-
-                <header class="py-4 border-bottom">
-                    <div class="container">
-                        <h1 class="mt-0">{{ $page->title }}</h1>
-                        <p class="lead">{{ $page->description }}</p>
-                    </div>
-                </header>
-                <div class="my-4 container">
-                    @yield('body')
-                </div>
-            </div>
-
-            @include('_partials.footer')
-        </div>
-    </body>
-</html>
+@extends('_layouts.base')
+@section('content')
+<div class="wrap py-12 md:py-[72px]">
+  <header class="mb-10 max-w-3xl">
+    <h1 class="page-title">{{ $page->heading ?? $page->title }}</h1>
+    <p class="muted mt-4 text-lg leading-relaxed">{{ $page->description }}</p>
+  </header>
+  @if ($page->collectionPage === 'examples')
+    @include('_partials.cards')
+  @elseif ($page->collectionPage === 'partners')
+    <div class="grid gap-5 md:grid-cols-2">
+      @foreach ([['Avansel','https://www.avansel.com/','Virtual tours and 360° photography.'],['Grinev Studio','https://grinev.studio/','Web development and interactive experiences.']] as $partner)
+        <a class="rounded-2xl border border-slate-200 p-7 transition hover:border-blue-500 dark:border-white/15 dark:hover:border-blue-400" href="{{ $partner[1] }}">
+          <h2 class="flex items-center justify-between gap-3 text-2xl font-extrabold tracking-tight">{{ $partner[0] }}<svg class="icon"><use href="#diagonal"/></svg></h2>
+          <p class="muted mt-3">{{ $partner[2] }}</p>
+        </a>
+      @endforeach
+    </div>
+  @else
+    <a class="button primary" href="/">Return home <svg class="icon"><use href="#arrow"/></svg></a>
+  @endif
+</div>
+@endsection

@@ -1,9 +1,12 @@
 ---
 extends: _layouts.example
 section: body
-title: "Virtual tour with hotspots and polygons | Avansel"
-description: "Select the highlighted area or a hotspot to travel between two panoramic scenes."
+demo: tour
+heading: "Virtual tour"
+sectionId: "tour"
+hint: ""
+title: "Virtual tour · Avansel Viewer"
+description: "Interactive 360° panorama example with Avansel Viewer. "
 ---
 
 <div id="pano-tour" class="pano"></div>
-<div id="scene-title" aria-live="polite" hidden></div>

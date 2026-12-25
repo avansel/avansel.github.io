@@ -1,17 +1,8 @@
 ---
 extends: _layouts.main
 section: body
-title: "Avansel Viewer Examples"
-description: "Avansel Viewer Examples"
-author: "Roman Grinev"
+collectionPage: examples
+title: "Examples · Avansel Viewer"
+heading: "Interactive examples"
+description: "Explore a virtual tour, select points and regions, or zoom into a tiled panorama. Each example runs in your browser."
 ---
-
-## Single Panorama Examples
-
-* [Single Panorama](/examples/sphere/)
-* [Multiresolution Panorama (5 levels)](/examples/multires-1/)
-* [Multiresolution Panorama (16 levels)](/examples/multires-2/)
-
-## Virtual Tours
-
-* [Two scenes with hotspots and a polygon](/examples/tour/)

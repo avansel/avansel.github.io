@@ -1,8 +1,12 @@
 ---
 extends: _layouts.example
 section: body
-description: "Explore 16 levels of generated JPEG tiles up to 16,777,216 pixels per cube face."
-title: "16-level calibration cube | Avansel Panorama Viewer"
+demo: grid
+heading: "16-level zoom"
+sectionId: "multires"
+hint: ""
+title: "16-level zoom · Avansel Viewer"
+description: "Interactive 360° panorama example with Avansel Viewer. "
 ---
 
 <div id="pano-multires-16-levels" class="pano"></div>
