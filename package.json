@@ -10,7 +10,8 @@
     "devDependencies": {
         "@fontsource-variable/jetbrains-mono": "5.3.1",
         "@fontsource-variable/manrope": "5.3.2",
-        "avansel": "https://github.com/avansel/viewer/releases/download/v0.3.1/avansel-0.3.1.tgz",
+        "avansel": "https://github.com/avansel/viewer/releases/download/v0.3.2/avansel-0.3.2.tgz",
+        "avansel-previous": "https://github.com/avansel/viewer/releases/download/v0.3.1/avansel-0.3.1.tgz",
         "highlight.js": "^11.6.0",
         "laravel-mix": "^6.0.39",
         "laravel-mix-jigsaw": "^2.0.0",

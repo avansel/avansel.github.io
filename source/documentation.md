@@ -1,7 +1,7 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.3.1 documentation"
+title: "Avansel Viewer 0.3.2 documentation"
 description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
 ---
 
@@ -18,7 +18,7 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.3.1/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.3.2/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
@@ -30,10 +30,10 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 
 ### npm <a id="npm"></a>
 
-Install the [0.3.1 release](https://github.com/avansel/viewer/releases/tag/v0.3.1) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.3.2 release](https://github.com/avansel/viewer/releases/tag/v0.3.2) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.3.1/avansel-0.3.1.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.3.2/avansel-0.3.2.tgz
 ```
 
 ```js
@@ -45,7 +45,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.3.1/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.3.2/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -92,7 +92,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.3.1/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.3.2/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([

@@ -41,8 +41,9 @@ jobs:
         run: |
           test -s build_production/examples/multires-2/index.html
           test -s build_production/examples/tour/index.html
-          cmp build_production/assets/build/avansel-0.3.0/avansel.js node_modules/avansel/build/avansel.js
-          cmp build_production/assets/build/avansel-0.3.1/avansel.js node_modules/avansel/build/avansel.js
+          cmp build_production/assets/build/avansel-0.3.0/avansel.js node_modules/avansel-previous/build/avansel.js
+          cmp build_production/assets/build/avansel-0.3.1/avansel.js node_modules/avansel-previous/build/avansel.js
+          cmp build_production/assets/build/avansel-0.3.2/avansel.js node_modules/avansel/build/avansel.js
           grep -q 'id="convert"' build_production/documentation/index.html
           grep -q 'tiles.grinev.studio/tile' build_production/assets/build/js/main.js
       - uses: actions/upload-pages-artifact@v5
