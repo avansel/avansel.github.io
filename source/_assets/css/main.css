@@ -70,9 +70,18 @@ body {font-weight:500}
 .avansel-hotspot {border-radius:40px;padding:12px 18px;white-space:nowrap;background:white;color:#122137;font-weight:800;font-size:15px;box-shadow:0 4px 20px #00142b52}
 #pano-tour .avansel-hotspot::after {content:' →';color:#2055ee}
 .avansel-hotspot:hover {background:#edf3ff}
-#pano-hotspots .avansel-hotspot {width:44px;height:44px;background:#fff5;border:1px solid #ffffffb0;font-size:0;box-shadow:0 0 0 7px #ffffff33,0 4px 15px #0003;display:grid;place-items:center;padding:0}
-#pano-hotspots .avansel-hotspot::before {content:'+';font:500 24px/30px system-ui;display:block;border-radius:100%;width:30px;height:30px;background:white;color:#1544cf}
-#pano-hotspots .avansel-hotspot:is(:hover,[data-active])::before {background:#2055ee;color:white}
+#pano-hotspots .avansel-hotspot {
+  width:44px;height:44px;padding:0;font-size:0;line-height:0;
+  background:#fff5;border:1px solid #ffffffb0;
+  box-shadow:0 0 0 7px #ffffff33,0 4px 15px #0003;
+}
+#pano-hotspots .avansel-hotspot::before {
+  content:'';position:absolute;inset:0;margin:auto;width:30px;height:30px;border-radius:50%;
+  color:#1544cf;background-color:white;
+  background-image:linear-gradient(currentColor,currentColor),linear-gradient(currentColor,currentColor);
+  background-position:center;background-size:14px 2px,2px 14px;background-repeat:no-repeat;
+}
+#pano-hotspots .avansel-hotspot:is(:hover,[data-active])::before {background-color:#2055ee;color:white}
 .avansel-polygon {fill:#14dfce;stroke:#a7fff6;fill-opacity:.4}
 .avansel-polygon[data-id=ridge] {fill:#ffad41;stroke:#ffcd75}
 .avansel-polygon:is(:focus,[data-active]) {stroke:white;stroke-width:3px;fill-opacity:.65}
