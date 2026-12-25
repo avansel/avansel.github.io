@@ -4,3 +4,80 @@
 code{
     border-radius: 4px;
 }
+.viewer-host {
+    position: relative;
+    overflow: hidden;
+    isolation: isolate;
+    background: #101c27;
+}
+.viewer-host canvas { display: block; cursor: grab; }
+.viewer-host canvas:active { cursor: grabbing; }
+.viewer-notice, .zoom-controls, #scene-title {
+    position: absolute;
+    z-index: 2;
+    font: 600 14px/1.3 system-ui, sans-serif;
+    color: white;
+    background: rgba(9, 23, 35, .93);
+    border: 1px solid #ffffff38;
+    box-shadow: 0 4px 24px #06152440;
+    border-radius: 15px;
+}
+.viewer-notice {
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    padding: 12px 18px;
+}
+.viewer-notice button { background: none; border: 0; color: #84ebd9; text-decoration: underline; }
+.zoom-controls {
+    display: flex;
+    align-items: center;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: max(16px, env(safe-area-inset-bottom));
+    padding: 5px;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+}
+.zoom-controls button {
+    min-width: 42px;
+    min-height: 44px;
+    border: 0;
+    border-radius: 10px;
+    color: inherit;
+    background: transparent;
+    padding: 0 9px;
+    touch-action: manipulation;
+}
+.zoom-controls button:nth-of-type(-n+2) { font: 500 25px system-ui; }
+.zoom-controls output { min-width: 92px; text-align: center; }
+.zoom-controls [data-zoom="max"] { background: #79e3d0; color: #0a2531; }
+.zoom-controls button:disabled { opacity: .55; }
+.zoom-controls button:enabled:hover { background: #315265; color: white; }
+#scene-title {
+    top: max(18px, env(safe-area-inset-top));
+    left: 18px;
+    padding: 11px 16px;
+    white-space: pre;
+    pointer-events: none;
+}
+.avansel-hotspot {
+    border-radius: 28px;
+    padding: 12px 17px;
+    font: 650 15px system-ui;
+    white-space: nowrap;
+    border: 1px solid #fff;
+    color: #0c2636;
+    background: white;
+    box-shadow: 0 3px 16px #05192855;
+}
+.avansel-hotspot::after { content: '  →'; color: #087167; }
+.avansel-hotspot:hover { background: #d6fff7; }
+.avansel-polygon { fill: #13ebca; stroke: #affff0; }
+.avansel-polygon:focus { stroke: #fff; stroke-width: 4px; }
+@media (max-width: 340px) {
+    .zoom-controls { font-size: 12px; }
+    .zoom-controls button { padding: 0 6px; }
+    .zoom-controls output { min-width: 78px; }
+}

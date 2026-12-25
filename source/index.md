@@ -2,31 +2,26 @@
 extends: _layouts.home
 section: body
 title: "Avansel Viewer"
+description: "An open-source JavaScript viewer for 360° photos, multiresolution panoramas and virtual tours."
 author: "Roman Grinev"
 ---
 
-HTML
-```HTML
-<div id="pano"></div>
+## Add a panorama
+
+Give the container a height and point the viewer to a 2:1 equirectangular JPEG.
+
+```html
+<div id="pano" style="height: 400px"></div>
 ```
 
-JavaScript
-```JavaScript
+```js
 import { Avansel } from "avansel"
+
 new Avansel(document.querySelector('#pano'))
-  .sphere('/assets/pano.jpg')
+  .sphere('/assets/images/pano.jpg')
   .start()
 ```
 
-We want to have a JavaScript Panorama/Virtual Tour viewer that:
+[Install Avansel 0.3.0](/documentation/#install) or [try the interactive tour](/examples/tour/).
 
-* Free
-* Easy to use
-* Opensource
-
-With features of
-
-* Multiresolution
-* Plugins and Modules
-* Support hotspots, polygons
-
+Drag to look around. Use the wheel or pinch to zoom.

@@ -7,7 +7,7 @@
         "prod": "mix --production"
     },
     "devDependencies": {
-        "avansel": "0.0.17",
+        "avansel": "https://github.com/avansel/viewer/releases/download/v0.3.0/avansel-0.3.0.tgz",
         "bootstrap": "^5.2.2",
         "highlight.js": "^11.6.0",
         "laravel-mix": "^6.0.39",
