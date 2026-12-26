@@ -2,6 +2,7 @@ import './interface'
 import './code'
 import { Avansel } from 'avansel'
 import { bindControls } from './controls'
+import { tweenDemo } from './tweens'
 
 function mount(id, setup) {
   const host = document.getElementById(id)
@@ -40,6 +41,11 @@ function mount(id, setup) {
       if (!event.ctrlKey) event.stopImmediatePropagation()
     },{capture:true,passive:true})
   }
+  const modes = host.closest('.fullscreen-example')?.querySelectorAll('[data-mouse-mode]')
+  modes?.forEach(button => button.addEventListener('click', () => {
+    viewer.setMouseMode(button.dataset.mouseMode)
+    modes.forEach(option => option.setAttribute('aria-pressed', String(option === button)))
+  }))
   setup(viewer)
   viewer.start()
   if ('IntersectionObserver' in window && !host.closest('.fullscreen-example')) {
@@ -96,6 +102,8 @@ function tour(viewer, scenes) {
   bindControls(viewer, Object.fromEntries(scenes.map(scene=>[scene.id,scene.view || front])))
   viewer.setScenes(scenes)
 }
+
+mount('pano-tweens', viewer => tweenDemo(viewer, park, canyon))
 
 mount('pano-home', viewer => {
   const small = viewer.container.clientWidth < 690

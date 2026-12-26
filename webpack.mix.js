@@ -14,8 +14,14 @@ for (const font of ['manrope','jetbrains-mono']) {
   mix.copy(base+'/LICENSE','source/assets/build/fonts/'+font+'-license.txt')
 }
 // 0.3.1 updates metadata only. Keep the published 0.3.0 module URL working.
-for (const version of ['0.3.0', '0.3.1', '0.3.2']) {
-  const source = version === '0.3.2' ? 'avansel' : 'avansel-previous'
+const modules = {
+  '0.3.0': 'avansel-previous',
+  '0.3.1': 'avansel-previous',
+  '0.3.2': 'avansel-032',
+  '0.3.3': 'avansel-033',
+  '0.4.0': 'avansel'
+}
+for (const [version, source] of Object.entries(modules)) {
   for (const file of ['avansel.js', 'avansel.js.map']) {
     mix.copy('node_modules/'+source+'/build/'+file,'source/assets/build/avansel-'+version+'/'+file)
   }

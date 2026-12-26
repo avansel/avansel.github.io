@@ -5,16 +5,20 @@
         "watch": "mix watch",
         "staging": "NODE_ENV=staging mix",
         "prod": "mix --production",
-        "check": "node scripts/check-site.cjs"
+        "check": "node scripts/check-site.cjs",
+        "test:tweens": "node scripts/test-tweens.mjs"
     },
     "devDependencies": {
         "@fontsource-variable/jetbrains-mono": "5.3.1",
         "@fontsource-variable/manrope": "5.3.2",
-        "avansel": "https://github.com/avansel/viewer/releases/download/v0.3.2/avansel-0.3.2.tgz",
+        "avansel": "https://github.com/avansel/viewer/releases/download/v0.4.0/avansel-0.4.0.tgz",
+        "avansel-032": "https://github.com/avansel/viewer/releases/download/v0.3.2/avansel-0.3.2.tgz",
+        "avansel-033": "https://github.com/avansel/viewer/releases/download/v0.3.3/avansel-0.3.3.tgz",
         "avansel-previous": "https://github.com/avansel/viewer/releases/download/v0.3.1/avansel-0.3.1.tgz",
         "highlight.js": "^11.6.0",
         "laravel-mix": "^6.0.39",
         "laravel-mix-jigsaw": "^2.0.0",
+        "playwright": "1.56.1",
         "postcss": "^8.4.14",
         "tailwindcss": "3.4.19",
         "yaml": "2.9.1"
