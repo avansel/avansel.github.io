@@ -13,11 +13,12 @@
     "devDependencies": {
         "@fontsource-variable/jetbrains-mono": "5.3.1",
         "@fontsource-variable/manrope": "5.3.2",
-        "avansel": "https://github.com/avansel/viewer/releases/download/v0.6.0/avansel-0.6.0.tgz",
+        "avansel": "https://github.com/avansel/viewer/releases/download/v0.7.0/avansel-0.7.0.tgz",
         "avansel-032": "https://github.com/avansel/viewer/releases/download/v0.3.2/avansel-0.3.2.tgz",
         "avansel-033": "https://github.com/avansel/viewer/releases/download/v0.3.3/avansel-0.3.3.tgz",
         "avansel-040": "https://github.com/avansel/viewer/releases/download/v0.4.0/avansel-0.4.0.tgz",
         "avansel-050": "https://github.com/avansel/viewer/releases/download/v0.5.0/avansel-0.5.0.tgz",
+        "avansel-060": "https://github.com/avansel/viewer/releases/download/v0.6.0/avansel-0.6.0.tgz",
         "avansel-previous": "https://github.com/avansel/viewer/releases/download/v0.3.1/avansel-0.3.1.tgz",
         "highlight.js": "^11.6.0",
         "laravel-mix": "^6.0.39",

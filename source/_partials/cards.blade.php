@@ -1,7 +1,7 @@
 @php
     $cards = [
-        'navigation'=>['Scene transitions','Keep your heading, walk forward or choose an arrival view.'],
-        'gyroscope'=>['Gyroscope','Turn a phone to look around. Recenter or switch back to touch.'],
+        'navigation'=>['Scene transitions','Adjust walk-in speed and duration, keep your heading or choose an arrival view.'],
+        'gyroscope'=>['Gyroscope','Turn your phone to look around. Compare direct tracking with two smoothing levels.'],
         'auto-rotate'=>['Auto-rotate','Try panorama autoplay. Set speed and direction, then drag to take over.'],
         'tour'=>['Virtual tour','Travel between the canyon, the park and the marina.'],
         'hotspots'=>['Hotspots','Tap the markers by the pond, flowers and bench.'],

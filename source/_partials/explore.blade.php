@@ -9,6 +9,13 @@
             <button type="button" data-center disabled>Recenter</button>
             <button type="button" data-switch>Switch scene</button>
         </div>
+        <label class="gyro-filter">Smoothing
+            <select name="smoothing">
+                <option value="0">Off · Direct</option>
+                <option value="20">Light · 20 ms</option>
+                <option value="85">Smooth · 85 ms</option>
+            </select>
+        </label>
         <p role="status" data-status></p>
     @else
         <div class="explore-options">
@@ -23,23 +30,35 @@
             <label>Transition
                 <select name="effect">
                     <option value="crossfade">Crossfade</option>
-                    <option value="walk-in">Walk in</option>
+                    <option value="walk-in" selected>Walk in</option>
                     <option value="fly-in">Fly in</option>
                     <option value="none">Instant</option>
                 </select>
             </label>
             <button type="button" data-switch disabled>Next scene</button>
         </div>
+        <div class="walk-timing">
+            <label>Duration <output data-time>1.2 s</output>
+                <input type="range" aria-label="Duration" name="duration" min="0" max="3" step="0.1" value="1.2">
+            </label>
+            <label data-walk>Speed <output data-rate>1.00×</output>
+                <input type="range" aria-label="Speed" name="speed" min="0" max="2" step="0.05" value="1">
+            </label>
+            <button type="button" data-walk data-static>Try static</button>
+        </div>
         <p role="status" data-status>Choose an arrival and follow the marker.</p>
         <details>
-            <summary>Timing and zoom</summary>
+            <summary>Curve and zoom</summary>
+            <label class="walk-lock" data-walk>
+                <input type="checkbox" name="matched" checked> Match speeds
+            </label>
             <div class="explore-options">
-                <label>Time <output data-time>0.8 s</output>
-                    <input type="range" name="duration" min="0" max="3" step="0.1" value="0.8">
+                <label>Curve<select name="easing"><option value="">Steady walk</option></select></label>
+                <label>Outgoing <output data-zoom>1.15×</output>
+                    <input type="range" aria-label="Outgoing zoom" name="zoom" min="1" max="2" step="0.01" value="1.25">
                 </label>
-                <label>Curve<select name="easing"></select></label>
-                <label>Zoom <output data-zoom>1.25×</output>
-                    <input type="range" name="zoom" min="1" max="2" step="0.05" value="1.25">
+                <label data-walk>Incoming <output data-incoming>0.87×</output>
+                    <input type="range" aria-label="Incoming zoom" name="incomingZoom" min="0.5" max="1" step="0.01" value="0.9">
                 </label>
             </div>
         </details>
