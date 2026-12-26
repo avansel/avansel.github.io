@@ -70,6 +70,29 @@ for (const engine of [chromium, firefox, webkit]) {
     assert.equal(await page.getByRole('group',{name:'Animation controls'}).count(),1)
     const start = await read(page)
     assert.equal(start.view, 'Yaw 350° · Pitch -12° · FOV 82°')
+    if (await page.evaluate(() => matchMedia('(any-pointer: fine)').matches)) {
+      const modes = page.getByRole('group', {name:'Mouse mode'})
+      const selected = () => modes.locator('[aria-pressed=true]').getAttribute('data-mouse-mode')
+      assert.equal(await selected(), 'inertia')
+      await page.evaluate(() => {
+        window.coasts = []
+        document.querySelector('canvas').addEventListener('dragRelease', e => coasts.push(e.detail.speed))
+      })
+      for (const mode of ['classic','inertia']) {
+        await modes.locator('[data-mouse-mode="'+mode+'"]').click()
+        assert.equal(await selected(), mode)
+        await page.mouse.move(100,190)
+        await page.mouse.down()
+        await page.mouse.move(180,190,{steps:4})
+        await page.mouse.up()
+        await page.waitForFunction(initial => document.querySelector('[data-angles]').textContent !== initial, start.view)
+        const coasts = await page.evaluate(() => window.coasts)
+        assert.equal(coasts.length,mode === 'classic' ? 0 : 1)
+        await click('reset')
+        await page.waitForFunction(initial => document.querySelector('[data-angles]').textContent === initial, start.view)
+      }
+      log('classic and inertial mouse controls passed')
+    }
     await select('duration', '6')
     await action(page,'play').focus()
     await page.keyboard.press('Enter')

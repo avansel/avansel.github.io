@@ -18,6 +18,7 @@ const modules = {
   '0.3.0': 'avansel-previous',
   '0.3.1': 'avansel-previous',
   '0.3.2': 'avansel-032',
+  '0.3.3': 'avansel-033',
   '0.4.0': 'avansel'
 }
 for (const [version, source] of Object.entries(modules)) {

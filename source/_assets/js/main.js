@@ -41,6 +41,11 @@ function mount(id, setup) {
       if (!event.ctrlKey) event.stopImmediatePropagation()
     },{capture:true,passive:true})
   }
+  const modes = host.closest('.fullscreen-example')?.querySelectorAll('[data-mouse-mode]')
+  modes?.forEach(button => button.addEventListener('click', () => {
+    viewer.setMouseMode(button.dataset.mouseMode)
+    modes.forEach(option => option.setAttribute('aria-pressed', String(option === button)))
+  }))
   setup(viewer)
   viewer.start()
   if ('IntersectionObserver' in window && !host.closest('.fullscreen-example')) {

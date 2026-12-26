@@ -124,6 +124,24 @@ viewer.canvas.addEventListener('panoClick', ({detail}) => {
 
 A click or a tap emits one `panoClick`. Moving the camera emits `cameraMove` and changing zoom emits `fovChanged`. Screen coordinates are in viewport pixels.
 
+### Mouse modes <a id="mouse"></a>
+
+Try **Classic** and **Inertia** at the top of the [virtual tour](/examples/tour/) or the [single panorama](/examples/sphere/) with a mouse. Drag the same distance and release while moving.
+
+* **Inertia** is the default. The grabbed point follows the pointer at 1× sensitivity. Release to coast in the same direction. Speed drops to 10% in 360 ms. Hold still for 300 ms before releasing to stop in place.
+* **Classic** uses the 0.3.2 behavior. The camera smoothly approaches the point set by your drag and settles there after release.
+
+Switch modes at any time. The method returns the viewer. The selection stays in effect across scene changes and leaves touch and pen input unchanged.
+
+```js
+viewer.setMouseMode('classic')  // Use the original smoothing
+viewer.setMouseMode('inertia')  // Restore the default
+```
+
+A new drag, wheel zoom, camera animation or `setView` stops the coast. Changing modes also stops any leftover mouse motion.
+
+Call `viewer.withTween(false)` for immediate dragging and zoom in either mode. This also applies `setView(view, true)` immediately. Restore the selected mouse behavior with `viewer.withTween(true)`. Explicit animations work in both settings.
+
 ## Tween animations <a id="tweens"></a>
 
 [Open the interactive example](/examples/tweens/). Start with **All channels** to cross the longitude seam while a hotspot moves and a screen label slides. **Retarget** reverses the selected channels from their displayed values. Try **Pause**, **Resume**, **Cancel** and **Switch scene**. Drag or zoom while playing to take control of the camera. The velocity readout and blend bar are independent numbers. They do not drive automatic rotation or scene transitions.
@@ -135,7 +153,7 @@ A click or a tap emits one `panoClick`. Moving the camera emits `cameraMove` and
 * The default `longitude: 'shortest'` crosses 350° → 10° by moving forward 20°. A 180° tie goes in the decreasing direction. Use `longitude: 'direct'` for an unwrapped destination, for example 350° → 730° travels forward 380°. `getView().lng` stays in [0, 360).
 * Latitude is clamped to −90° through 90°. Vertical FOV is clamped to the current panorama’s minimum and 130°. The minimum starts at 0.0055° and depends on the viewport and image resolution after loading. Wait for `panoLoad` before choosing a destination.
 * Primary pointer down, pinch, wheel and `setView` cancel the camera channel. A call during an active pointer gesture throws. `cameraMove`, `fovChanged` and the detail-free `viewChanged` signal continue to update projections and visible tiles. A resize can also emit `viewChanged`.
-* `withTween(true)` (the default) smooths mouse dragging, wheel input and `setView(view, true)` exponentially. `withTween(false)` applies them immediately. `setView(view)` is immediate in either mode. Explicit animations use their own duration in both modes.
+* Starting `animateView` stops any remaining mouse inertia, including during the animation delay. Explicit animations use their own duration in both [input modes](#camera). `setView(view)` is immediate in either mode.
 
 ### Timing and easing
 

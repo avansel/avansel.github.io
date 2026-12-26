@@ -13,6 +13,7 @@
         "@fontsource-variable/manrope": "5.3.2",
         "avansel": "https://github.com/avansel/viewer/releases/download/v0.4.0/avansel-0.4.0.tgz",
         "avansel-032": "https://github.com/avansel/viewer/releases/download/v0.3.2/avansel-0.3.2.tgz",
+        "avansel-033": "https://github.com/avansel/viewer/releases/download/v0.3.3/avansel-0.3.3.tgz",
         "avansel-previous": "https://github.com/avansel/viewer/releases/download/v0.3.1/avansel-0.3.1.tgz",
         "highlight.js": "^11.6.0",
         "laravel-mix": "^6.0.39",

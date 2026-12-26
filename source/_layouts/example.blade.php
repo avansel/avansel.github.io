@@ -5,10 +5,17 @@
     <div class="example-top">
         <a class="glass-btn" href="/examples/" aria-label="Back to examples" title="All examples"><svg class="icon rotate-180"><use href="#arrow"/></svg></a>
         <h1 class="demo-title">{{ $page->heading }}</h1>
+        <div class="mouse-modes" role="group" aria-label="Mouse mode">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+                <rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/>
+            </svg>
+            <button type="button" data-mouse-mode="classic" aria-pressed="false" title="Smoothly follow the mouse as in 0.3.2">Classic</button>
+            <button type="button" data-mouse-mode="inertia" aria-pressed="true" title="Follow the pointer directly and coast on release">Inertia</button>
+        </div>
         @if ($page->demo === 'tweens')
             <div class="motion-tools">@include('_partials.controls')</div>
         @endif
-        <a class="glass-btn ml-auto" href="/documentation/#{{ $page->sectionId }}" title="View documentation" aria-label="View documentation"><svg class="icon"><use href="#code"/></svg></a>
+        <a class="glass-btn" href="/documentation/#{{ $page->sectionId }}" title="View documentation" aria-label="View documentation"><svg class="icon"><use href="#code"/></svg></a>
     </div>
     @if ($page->demo === 'tweens')
         @include('_partials.tweens')

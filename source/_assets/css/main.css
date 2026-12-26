@@ -49,7 +49,7 @@ body {font-weight:500}
 .thumb img {width:100%;height:100%;object-fit:cover;border-radius:6px}
 .thumb[aria-pressed=true],.thumb:hover {border-color:white;opacity:1}
 .view-tools {display:flex;gap:8px;align-items:center}
-.glass-btn,.demo-title,.scene-control,.example-hint,.zoom-controls,.viewer-notice {color:white;background:#0b192ca8;border:1px solid #ffffff40;backdrop-filter:blur(16px);box-shadow:0 3px 16px #08152217}
+.glass-btn,.demo-title,.scene-control,.example-hint,.zoom-controls,.viewer-notice,.mouse-modes {color:white;background:#0b192ca8;border:1px solid #ffffff40;backdrop-filter:blur(16px);box-shadow:0 3px 16px #08152217}
 .glass-btn {border-radius:50%;width:44px;height:44px;display:grid;place-items:center;flex-shrink:0;transition:background .2s}
 .glass-btn:hover {background:#0b192ce0}
 .stage:fullscreen,.stage.expanded {position:fixed;inset:0;width:100%;height:100dvh;z-index:70}
@@ -61,6 +61,24 @@ body {font-weight:500}
 .fullscreen-example {height:100vh;height:100dvh}
 .example-top,.example-bottom {left:max(24px,env(safe-area-inset-left));right:max(24px,env(safe-area-inset-right));bottom:max(24px,env(safe-area-inset-bottom))}
 .example-top {top:max(24px,env(safe-area-inset-top));bottom:auto;justify-content:flex-start}
+.demo-title {margin-right:auto}
+.mouse-modes {display:flex;align-items:center;pointer-events:auto;padding:3px;gap:2px;border-radius:24px}
+.mouse-modes svg {margin:0 5px 0 9px}
+.mouse-modes button {border-radius:20px;min-height:36px;padding:0 13px;font-size:13px;font-weight:700}
+.mouse-modes button:hover {background:#ffffff24}
+.mouse-modes button[aria-pressed=true] {background:#8af2d7;color:#09233a}
+.mouse-modes button:focus-visible {outline:3px solid white;outline-offset:1px}
+@media (max-width:800px) {
+  .example-top .motion-tools {display:none}
+}
+@media (max-width:540px) and (any-pointer:fine) {
+  .example-top .demo-title {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0}
+  .mouse-modes {margin-inline:auto}
+  .mouse-modes button {padding:0 10px}
+}
+@media not all and (any-pointer:fine) {
+  .mouse-modes {display:none}
+}
 .demo-title,.example-hint,.scene-control {border-radius:100px;font-weight:700;font-size:14px;line-height:20px}
 .demo-title,.example-hint {padding:11px 19px}
 .scene-control {display:flex;align-items:center}
@@ -174,7 +192,7 @@ body {font-weight:500}
   .hero-info .release-label {margin-bottom:10px}
 }
 /* Tween demo */
-.motion-tools {display:flex;gap:8px;margin-left:auto;pointer-events:auto}
+.motion-tools {display:flex;gap:8px;pointer-events:auto}
 .motion-label,.motion-panel {
   position:absolute;z-index:2;color:white;background:#0b192ce8;border:1px solid #ffffff38;
   box-shadow:0 8px 30px #06142738;backdrop-filter:blur(16px)
@@ -198,7 +216,14 @@ body {font-weight:500}
   width:100%;min-width:0;min-height:44px;border-radius:10px;color:white;background:#ffffff16;
   padding:0 10px;font-size:15px;font-weight:700
 }
-.motion-selects select {margin-top:4px;border:1px solid #ffffff38}
+.motion-selects select {
+  appearance:none;cursor:pointer;margin-top:4px;border:1px solid #ffffff38;padding-right:20px;
+  background:linear-gradient(45deg,transparent 50%,white 50%) right 10px center / 4px 4px no-repeat,
+             linear-gradient(135deg,white 50%,transparent 50%) right 6px center / 4px 4px no-repeat,#ffffff16
+}
+@media(forced-colors:active) {
+  .motion-selects select {appearance:auto}
+}
 .motion-selects option {background:#142235;color:white}
 .motion-actions {margin-top:12px}
 .motion-actions button {flex:1;white-space:nowrap}
@@ -213,11 +238,6 @@ body {font-weight:500}
   .motion-panel {padding:14px 12px 12px;bottom:max(12px,env(safe-area-inset-bottom));border-radius:16px}
   .motion-readout {font-size:clamp(9px,2.65vw,12px);gap:3px}
   .motion-selects {gap:6px;grid-template-columns:1.1fr 1.35fr .72fr}
-  .motion-selects select {
-    appearance:none;cursor:pointer;
-    background:linear-gradient(45deg,transparent 50%,white 50%) right 10px center / 4px 4px no-repeat,
-               linear-gradient(135deg,white 50%,transparent 50%) right 6px center / 4px 4px no-repeat,#ffffff16
-  }
   .motion-selects label {font-size:12px}
   .motion-selects select,.motion-actions button {padding:0 4px;font-size:13px}
   .motion-selects select {padding:0 16px 0 5px;font-size:clamp(11px,3.3vw,14px)}

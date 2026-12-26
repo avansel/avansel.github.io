@@ -48,6 +48,7 @@ jobs:
           cmp build_production/assets/build/avansel-0.3.0/avansel.js node_modules/avansel-previous/build/avansel.js
           cmp build_production/assets/build/avansel-0.3.1/avansel.js node_modules/avansel-previous/build/avansel.js
           cmp build_production/assets/build/avansel-0.3.2/avansel.js node_modules/avansel-032/build/avansel.js
+          cmp build_production/assets/build/avansel-0.3.3/avansel.js node_modules/avansel-033/build/avansel.js
           cmp build_production/assets/build/avansel-0.4.0/avansel.js node_modules/avansel/build/avansel.js
           test -s build_production/examples/tweens/index.html
           grep -q 'id="tweens"' build_production/documentation/index.html

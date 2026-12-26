@@ -21,6 +21,10 @@ for (const page of pages) {
   }
 }
 for (const name of ['tweens','hotspots','polygons','tour','sphere','multires-1','multires-2']) {
-  assert(pages.includes('examples/'+name+'/index.html'), 'Missing example '+name)
+  const page = 'examples/'+name+'/index.html'
+  assert(pages.includes(page), 'Missing example '+name)
+  const html = fs.readFileSync(path.join(root, page), 'utf8')
+  for (const mode of ['classic', 'inertia'])
+    assert(html.includes('data-mouse-mode="'+mode+'"'), 'Missing mouse mode '+mode+' on '+name)
 }
 console.log('Checked',count,'local references across',pages.length,'pages.')
