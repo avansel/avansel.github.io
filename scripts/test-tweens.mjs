@@ -83,10 +83,17 @@ for (const engine of [chromium, firefox, webkit]) {
       for (const mode of ['classic','inertia']) {
         await modes.locator('[data-mouse-mode="'+mode+'"]').click()
         assert.equal(await selected(), mode)
-        await page.mouse.move(100,190)
+        const canvas = page.locator('canvas')
+        await canvas.hover({position:{x:100,y:230}})
         await page.mouse.down()
-        await page.mouse.move(180,190,{steps:4})
-        await page.mouse.up()
+        try {
+          // Give WebKit a chance to deliver a drag frame before releasing capture.
+          await page.mouse.move(155,230,{steps:4})
+          await page.waitForFunction(initial => document.querySelector('[data-angles]').textContent !== initial, start.view)
+          await page.mouse.move(205,230,{steps:3})
+        } finally {
+          await page.mouse.up()
+        }
         await page.waitForFunction(initial => document.querySelector('[data-angles]').textContent !== initial, start.view)
         const coasts = await page.evaluate(() => window.coasts)
         assert.equal(coasts.length,mode === 'classic' ? 0 : 1)
