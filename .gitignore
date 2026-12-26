@@ -12,3 +12,4 @@ npm-debug.log
 # /build_staging/
 # /build_production/
 # /source/assets/build/
+/source/_reference.json

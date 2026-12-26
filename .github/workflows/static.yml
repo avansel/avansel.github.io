@@ -2,6 +2,8 @@ name: Deploy static content to Pages
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -9,7 +11,7 @@ permissions:
   pages: read
 
 concurrency:
-  group: pages
+  group: pages-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -41,6 +43,9 @@ jobs:
       - run: xvfb-run -a npm run test:auto-rotate
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
+      - run: xvfb-run -a npm run test:explore
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
       - name: Verify modules and examples
         run: |
           test -s build_production/examples/multires-2/index.html
@@ -50,7 +55,8 @@ jobs:
           cmp build_production/assets/build/avansel-0.3.2/avansel.js node_modules/avansel-032/build/avansel.js
           cmp build_production/assets/build/avansel-0.3.3/avansel.js node_modules/avansel-033/build/avansel.js
           cmp build_production/assets/build/avansel-0.4.0/avansel.js node_modules/avansel-040/build/avansel.js
-          cmp build_production/assets/build/avansel-0.5.0/avansel.js node_modules/avansel/build/avansel.js
+          cmp build_production/assets/build/avansel-0.5.0/avansel.js node_modules/avansel-050/build/avansel.js
+          cmp build_production/assets/build/avansel-0.6.0/avansel.js node_modules/avansel/build/avansel.js
           test -s build_production/examples/auto-rotate/index.html
           grep -q 'id="auto-rotate"' build_production/documentation/index.html
           test -s build_production/examples/tweens/index.html
@@ -58,12 +64,14 @@ jobs:
           grep -q 'id="convert"' build_production/documentation/index.html
           grep -q 'tiles.grinev.studio/tile' build_production/assets/build/js/main.js
       - uses: actions/upload-pages-artifact@v5
+        if: github.ref == 'refs/heads/main'
         with:
           path: build_production
 
   # Retry deployment with the original tested artifact, without uploading a duplicate.
   deploy:
     needs: build
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     permissions:
       pages: write

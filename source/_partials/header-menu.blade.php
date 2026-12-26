@@ -2,7 +2,7 @@
   <div class="wrap flex h-[68px] items-center justify-between md:h-[76px]">
     <a class="brand" href="/"><img src="/assets/avansel.svg" alt="" width="38" height="38">Avansel</a>
     <nav aria-label="Main" id="navigation" class="site-nav" data-open="false">
-      @foreach (['documentation'=>'Documentation', 'examples'=>'Examples', 'partners'=>'Partners'] as $slug=>$name)
+      @foreach (['documentation'=>'Documentation', 'api'=>'API', 'examples'=>'Examples', 'partners'=>'Partners'] as $slug=>$name)
         <a href="/{{ $slug }}/" @if ($page->selected($slug)) aria-current="page" @endif>{{ $name }}</a>
       @endforeach
     </nav>

@@ -38,7 +38,7 @@ for (const [id, target] of [['menu-button','navigation'],['toc-toggle','toc']]) 
     }
   })
 }
-const sections = [...document.querySelectorAll('.toc a')].map(a=>[a, document.querySelector(a.hash)]).filter(item=>item[1])
+const sections = [...document.querySelectorAll('.toc a[href^="#"]')].map(a=>[a, document.querySelector(a.hash)]).filter(item=>item[1])
 if (sections.length) {
   function activateSection() {
     const current = sections.filter(([,el])=>el.getBoundingClientRect().top<110).pop() || sections[0]

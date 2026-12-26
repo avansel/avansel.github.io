@@ -1,11 +1,13 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.5.0 documentation"
+title: "Avansel Viewer 0.6.0 documentation"
 description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
 ---
 
 # Quick start <a id="start-here"></a>
+
+[Search the 0.6.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
 
 Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-screen examples, drag to look around and scroll or pinch to zoom. The viewer needs WebGL and a container with a nonzero height.
 
@@ -18,7 +20,7 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.5.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
@@ -30,10 +32,10 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 
 ### npm <a id="npm"></a>
 
-Install the [0.5.0 release](https://github.com/avansel/viewer/releases/tag/v0.5.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.6.0 release](https://github.com/avansel/viewer/releases/tag/v0.6.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.5.0/avansel-0.5.0.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.6.0/avansel-0.6.0.tgz
 ```
 
 ```js
@@ -45,7 +47,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.5.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.6.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -92,7 +94,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.5.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.6.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -269,15 +271,16 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
 <button id="play" disabled>Play</button>
 <button id="stop">Cancel</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.5.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
 
   const host = document.querySelector('#view')
   const viewer = new Avansel(host)
-  const play = document.querySelector('#play')
+  const play = document.getElementById('play')
+  if (!(play instanceof HTMLButtonElement)) throw Error('Play button missing')
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   let jobs = []
   const cancel = () => jobs.forEach(job => job.cancel())
-  document.querySelector('#stop').onclick = cancel
+  document.getElementById('stop').onclick = cancel
   viewer.canvas.addEventListener('panoLoad', () => {
     viewer.addHotspot({id:'pin', label:'Play again', lat:0, lng:90})
     const pin = host.querySelector('.avansel-hotspot')
@@ -286,6 +289,7 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
       cancel()
       viewer.setView({lng:90, lat:0, fov:80})
       viewer.updateHotspot('pin', {lat:0, lng:90})
+      /** @type {import('avansel').TweenTiming} */
       const timing = {duration:reduced.matches ? 0 : 2, easing:'easeInOutCubic'}
       jobs = [
         viewer.animateView({lng:120, lat:5, fov:70}, timing),
@@ -307,6 +311,127 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
 Use a WebGL-capable browser with ES modules and Pointer Events. The demo provides native buttons and selects, keyboard focus and a status message. Focus the panorama to use the arrow keys, +, − and Home. The demo defaults to **Instant** when the operating system requests reduced motion. Selecting a duration opts into movement. The library leaves this choice to your application. Offer a way to stop motion and keep essential information available without animation.
 
 The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 with software WebGL. Those engine versions describe test coverage. Minimum browser versions have not been established. Touch emulation cannot establish physical device compatibility. Verify the target browser and GPU before deployment, especially Safari on macOS, iPhone and iPad, Chrome on Android, and Edge on Windows.
+
+## Gyroscope <a id="gyroscope"></a>
+
+[Try the gyroscope on a phone](/examples/gyroscope/). Open the page over HTTPS. Hold the phone upright, tap **Enable gyroscope** and allow access if asked. Slowly turn right or look up. Try **Recenter**, rotate the screen and switch scenes. Drag or zoom at any time. A desktop browser may expose an API without providing any readings.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Look around</title>
+<div id="pano" style="height:70vh"></div>
+<button id="toggle">Enable gyroscope</button>
+<button id="center">Recenter</button>
+<output id="status" aria-live="polite"></output>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
+  const viewer = new Avansel(document.querySelector('#pano'))
+  const status = document.querySelector('#status')
+  const toggle = document.querySelector('#toggle')
+  const center = document.querySelector('#center')
+  if (!(toggle instanceof HTMLButtonElement && center instanceof HTMLButtonElement)) throw Error('Missing buttons')
+  const refresh = () => {
+    const state = viewer.getGyroscopeState()
+    status.textContent = state
+    center.disabled = state !== 'active'
+    toggle.disabled = state === 'unsupported'
+    const on = ['active','requesting','starting','paused'].includes(state)
+    toggle.textContent = on ? 'Disable gyroscope' : 'Enable gyroscope'
+    toggle.onclick = () => {
+      if (on) viewer.disableGyroscope()
+      else viewer.enableGyroscope().then(refresh)
+      refresh()
+    }
+  }
+  center.onclick = () => viewer.recenterGyroscope()
+  viewer.canvas.addEventListener('gyroscopeChange',refresh)
+  refresh()
+  viewer.sphere('https://avansel.github.io/assets/images/park.jpg').start()
+</script>
+</html>
+```
+
+**Access and fallback.** Motion is off initially. Call `enableGyroscope()` directly from the button handler. The result is a promise of a [session state](/api/#GyroscopeState). On gated browsers the state goes from `permission-required` to `requesting`. The viewer waits in `starting` until the first finite reading. Only `active` controls the camera. On `unsupported`, `denied` or `error`, leave drag and zoom available. The viewer never stores sensor readings persistently or transmits them.
+
+**Options.** `enableGyroscope({smoothing: 0.085, timeout: 3})` uses seconds. Smoothing is a nonnegative quaternion filter time constant. Zero follows readings directly. The initial timeout must be greater than 0 and at most 60. Missing valid samples for 10 seconds during use ends the session with an error. Use the enable button to retry.
+
+**Camera ownership.** The first sample calibrates to the displayed view, with a level horizon and no absolute compass requirement. Screen rotation, recentering, a new scene or a manual drag rebase the reference. Turning directly through vertical can suppress yaw near the pole. Pinch and wheel still zoom. Enabling cancels a conflicting camera tween when readings begin. Disable before calling `animateView`. Use `setView` to establish a new starting view. Autoplay waits while motion input is active and follows its interaction settings after disable. Stop and hidden pages suspend listening. Start or visibility restores listening and recalibrates.
+
+**Embedding.** Your top-level page must allow both features in its Permissions Policy. For a cross-origin frame delegate them explicitly. A stricter ancestor policy or webview can still block access. [Permission model](https://developer.mozilla.org/en-US/docs/Web/API/DeviceOrientationEvent/requestPermission_static).
+
+```html
+<iframe title="Motion panorama" src="https://avansel.github.io/examples/gyroscope/"
+  allow="accelerometer; gyroscope" style="width:100%;height:520px;border:0"></iframe>
+```
+
+## Navigation <a id="navigation"></a>
+
+[Compare arrival modes in the interactive tour](/examples/navigation/). The marina and canyon illustrate different local axes using example calibrations. They are separate locations. **Keep direction** holds the heading readout while the local longitude changes by 180°. **Walk forward** places the return marker behind the visitor. Select **Custom view** for a fixed composition.
+
+Set `northLng` to the local longitude of a shared reference such as the same hallway direction. Zero is a valid calibration. An omitted value means unknown. It is independent of the initial view, EXIF orientation, sphere alignment and texture yaw offset. Leave all marker coordinates in the local frame. Longitudes increase clockwise, with 90° at the front and 180° to the right. Use `mapHeading(lng, sourceNorth, targetNorth)` for the wrapped sum `lng - sourceNorth + targetNorth`.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Two-way tour</title>
+<div id="pano" style="height:70vh"></div>
+<button id="walk">Walk forward</button>
+<button id="keep">Keep direction</button>
+<button id="custom">Custom view</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
+  const viewer = new Avansel(document.querySelector('#pano'))
+  const images = 'https://avansel.github.io/assets/images/'
+  /** @type {import('avansel').SceneSpec[]} */
+  const scenes = [
+    { id:'park', type:'sphere', source:images+'park.jpg', northLng:0,
+      hotspots:[{id:'next', label:'To canyon', target:'canyon', lat:0, lng:90, reverseHotspotId:'back'}] },
+    { id:'canyon', type:'sphere', source:images+'pano.jpg', northLng:180,
+      hotspots:[{id:'back', label:'To park', target:'park', lat:0, lng:265, reverseHotspotId:'next'}] }
+  ]
+  viewer.setScenes(scenes, {navigation:'walkthrough', transition:'crossfade'}).start()
+  function go(options) {
+    const id = viewer.getSceneId()
+    if (id) viewer.goToScene(id === 'park' ? 'canyon' : 'park', options)
+  }
+  document.getElementById('walk').onclick = () => go({transition:'walk-in'})
+  document.getElementById('keep').onclick = () => go({navigation:'keep-direction'})
+  document.getElementById('custom').onclick = () => go({
+    arrival:{lng:120,lat:0,fov:55}, transition:{type:'fly-in',duration:0.9,zoom:1.35}
+  })
+</script>
+</html>
+```
+
+* **Default** (`default-view`) uses the destination view. Omitted fields start at longitude 90°, latitude 0°, FOV 70°. New catalogs and direct entry use this rule.
+* **Keep direction** (`keep-direction`) uses the actual camera at the instant of navigation, even for an off-center click. Both scenes need calibration. Without it the authored view wins.
+* **Walkthrough** (`walkthrough`) uses the destination hotspot pointing back to the source, plus 180°. Supply `reverseHotspotId` when several links return to the same scene. A missing or ambiguous return link falls back to keep-direction if calibrated, otherwise to the destination view. Polygons and programmatic calls use the same rule. The reverse target must be a hotspot.
+* **Custom arrival** (`arrival:{lng:120,lat:0,fov:55}`) overrides navigation for this link. Omitted fields use the target view. Use this for stairs or deliberately different compositions.
+
+For keep-direction and walkthrough, pitch and FOV are preserved within destination limits. To use the target pitch and retain zoom, set `navigation:{mode:'walkthrough',keepPitch:false,keepFov:true}`. Programmatic options on `goToScene` apply to that call. A hotspot or polygon supplies its own options on activation. Each supplied navigation or transition setting replaces the corresponding tour default. A custom arrival takes priority. The request captures the source view before loading. Dragging during loading does not change this arrival. Retries reuse it. The latest request wins and failures leave the active scene visible. Use [resolveArrival](/api/#resolveArrival) to preview a choice and [sceneChanged](/api/#sceneChanged) to inspect the resolved mode and fallback.
+
+## Scene transitions <a id="transitions"></a>
+
+[Try all three effects](/examples/navigation/). Change the effect, open **Timing and zoom**, then choose a destination. Use the same options on a tour, hotspot, polygon or navigation call.
+
+```js
+viewer.goToScene('park', {
+  navigation: 'keep-direction',
+  transition: {type:'fly-in', duration:0.6, easing:'easeInOutCubic', zoom:1.25, center:{x:0.5,y:0.5}}
+})
+```
+
+* `none` is the default. The scene switches as soon as the new base image is ready.
+* `crossfade` dissolves the old frame into the new one.
+* `walk-in` magnifies the outgoing frame as it fades.
+* `fly-in` reveals the new image radially while magnifying the outgoing one. It falls back to crossfade without CSS mask support.
+
+Duration is finite nonnegative seconds (default 0.6). Zero, reduced motion, a stopped loop or unavailable frame capture switches immediately. Easing defaults to `easeInOutCubic`. Use a [named curve or function](#tweens) with finite output. Zoom ranges from 1 to 2 (default 1.25). The center uses fractions from 0 to 1 from the top left, defaulting to the clicked visible marker or the middle of the viewport. These are image effects. They do not simulate depth or change final FOV.
+
+One outgoing frame of at most 1,048,576 pixels is kept temporarily. The committed destination renders at its final angle under this frame. The [transitionStart](/api/#transitionStart) event precedes sceneChanged and panoLoad for an animated switch. Wait for transitionEnd for interactive overlays. Drag, wheel, programmatic view changes, another load, a hidden page, stop, destroy or WebGL context loss can trigger transitionCancel. The destination stays committed. Overlays are hidden and automatic motion waits during the effect.
 
 ## Virtual tours <a id="tour"></a>
 
