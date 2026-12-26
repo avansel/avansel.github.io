@@ -1,6 +1,6 @@
 ---
 extends: _layouts.base
-title: API reference · Avansel Viewer 0.6.0
+title: API reference · Avansel Viewer 0.7.0
 description: Search Avansel Viewer methods, types, options, and canvas events. Try them in the interactive API playground.
 ---
 @section('content')
@@ -63,7 +63,7 @@ viewer.canvas.addEventListener('panoLoad', event =&gt; {
           <tbody>
             <tr><td>Linux</td><td>Chromium, Firefox and WebKit browser suites with software WebGL. Includes simulated touch and sensor readings.</td></tr>
             <tr><td>Windows</td><td>Microsoft Edge browser suite, including scene replacement and simulated sensor input.</td></tr>
-            <tr><td>macOS</td><td>Google Chrome 159 browser suite. Safari 27.2 smoke test of panoramas, animations, autoplay, heading, all three transitions and disposal.</td></tr>
+            <tr><td>macOS</td><td>Google Chrome 159 browser suite. Safari 27.2 smoke test of panoramas, animations, autoplay, heading, all three transitions, simulated sensor input and disposal.</td></tr>
             <tr><td>iOS, iPadOS, Android</td><td>Portrait and landscape layouts and touch tested with emulation. Physical motion, permission prompts, GPU limits, trackpad feel and live mobile browser performance remain unverified.</td></tr>
           </tbody>
         </table>

@@ -67,7 +67,7 @@ for (const [name,what] of [['Hotspot','a labeled button at a finite direction'],
 
 section('sensors','Device orientation')
 add('getGyroscopeState','Inspect capability without prompting. Unsupported includes insecure contexts and detected policy restrictions. Only a valid reading makes a session active.','Gyro state')
-add('enableGyroscope','Call from a user gesture. Returns a promise resolving to the session state after consent and a valid sample, refusal, suspension, cancellation or timeout. Smoothing defaults to 0.085 s and timeout to 3 s. Invalid options throw synchronously.','Enable gyro')
+add('enableGyroscope','Call from a user gesture. Returns a promise resolving to the session state after consent and a valid sample, refusal, suspension, cancellation or timeout. Direct tracking by default (smoothing 0). A positive smoothing time in seconds reduces jitter but adds lag. The previous filter used 0.085 s. Timeout defaults to 3 s. Invalid options throw synchronously.','Enable gyro')
 add('recenterGyroscope','Keep the current view. The next valid reading becomes the new reference. No prompt.','Recenter')
 add('disableGyroscope','Remove listeners, discard calibration and keep the visible view. Invalidates a pending request. Autoplay follows the interaction policy.','Disable gyro')
 

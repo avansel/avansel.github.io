@@ -6,13 +6,15 @@ const degrees = value => Math.round(value)%360 + '°'
 
 function display(viewer, scenes) {
   bindControls(viewer, Object.fromEntries(scenes.map(scene=>[scene.id,scene.view])))
+  const bearing = panel('[data-bearing]')
   const render = () => {
     const scene = scenes.find(s=>s.id===viewer.getSceneId())
     if (!scene) return
     const {lng,lat} = viewer.getView()
-    panel('[data-bearing]').textContent = scene.northLng === undefined
+    const text = scene.northLng === undefined
       ? 'Yaw '+degrees(lng)+' · Pitch '+Math.round(lat)+'°'
       : 'Local '+degrees(lng)+' · Heading '+degrees(mapHeading(lng,scene.northLng,0))
+    if (bearing.textContent !== text) bearing.textContent = text
   }
   viewer.canvas.addEventListener('viewChanged',render)
   viewer.canvas.addEventListener('sceneChanged',()=>{
@@ -27,6 +29,8 @@ export function gyroDemo(viewer,park,canyon) {
   display(viewer,scenes)
   const toggle = panel('[data-sensor]')
   const center = panel('[data-center]')
+  const smoothing = panel('[name=smoothing]')
+  const settings = () => ({smoothing:Number(smoothing.value)/1000})
   const status = panel('[data-status]')
   const message = {
     unsupported:'No sensor access. Drag or use the arrow keys to explore.',
@@ -45,6 +49,7 @@ export function gyroDemo(viewer,park,canyon) {
     toggle.setAttribute('aria-pressed',String(on))
     toggle.disabled = state==='unsupported'
     center.disabled = state!=='active'
+    smoothing.disabled = state==='unsupported' || (on && state!=='active')
     status.dataset.state = state
     status.textContent = message[state]
   }
@@ -53,9 +58,12 @@ export function gyroDemo(viewer,park,canyon) {
       viewer.disableGyroscope()
       observe(viewer.getGyroscopeState())
     } else {
-      await viewer.enableGyroscope()
+      await viewer.enableGyroscope(settings())
       observe(viewer.getGyroscopeState())
     }
+  }
+  smoothing.onchange = () => {
+    if (viewer.getGyroscopeState()==='active') viewer.enableGyroscope(settings())
   }
   center.onclick = () => {
     viewer.recenterGyroscope()
@@ -85,8 +93,14 @@ export function navigationDemo(viewer,bay,canyon) {
   const easing = panel('[name=easing]')
   const zoom = panel('[name=zoom]')
   const duration = panel('[name=duration]')
+  const incoming = panel('[name=incomingZoom]')
+  const compare = panel('[data-static]')
+  const speed = panel('[name=speed]')
+  const matched = panel('[name=matched]')
+  let manual = {out:zoom.value,into:incoming.value}
+  let previousMode
   for (const key of Object.keys(easings)) easing.add(new Option(key,key))
-  easing.value = 'easeInOutCubic'
+  easing.value = ''
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const hints = {
     'walkthrough':'The return marker lands behind you. Turn around to find it.',
@@ -99,21 +113,64 @@ export function navigationDemo(viewer,bay,canyon) {
     if (!id) return
     const target = id==='bay' ? 'canyon' : 'bay'
     const value = arrival.value
+    const walk = effect.value==='walk-in'
+    const linked = walk && matched.checked
+    const seconds = +duration.value
+    const transition = {type:effect.value,duration:seconds}
+    if (easing.value) transition.easing = easing.value
+    if (linked) transition.speed = +speed.value
+    else {
+      transition.zoom = +manual.out
+      if (walk) transition.incomingZoom = +manual.into
+    }
     const settings = {
       navigation:value==='custom'?'default-view':value,
       arrival:value==='custom'?{lat:0,lng:120,fov:55}:undefined,
-      transition:{type:effect.value,zoom:+zoom.value,duration:+duration.value,easing:easing.value}
+      transition
     }
     viewer.updateHotspot(id==='bay'?'path':'return',settings)
     next.disabled = false
     next.textContent = id==='bay'?'To canyon':'To marina'
     next.onclick = () => viewer.goToScene(target,settings)
-    panel('[data-time]').textContent = (+duration.value).toFixed(1)+' s'
-    panel('[data-zoom]').textContent = (+zoom.value).toFixed(2)+'×'
-    zoom.disabled = !['walk-in','fly-in'].includes(effect.value)
+    document.querySelectorAll('[data-walk]').forEach(node=>{ node.hidden = !walk })
+    easing.options[0].textContent = walk ? 'Steady walk' : 'Default'
+    const out = linked ? Math.min(2,1.15**(+speed.value*seconds/1.2)) : +manual.out
+    const into = linked ? 1/out : +manual.into
+    zoom.value = out.toFixed(2)
+    incoming.value = into.toFixed(2)
+    zoom.disabled = linked || (!walk && effect.value!=='fly-in')
+    incoming.disabled = linked
+    duration.disabled = effect.value==='none'
+    speed.disabled = !linked
+    panel('[data-time]').textContent = seconds.toFixed(1)+' s'
+    panel('[data-rate]').textContent = linked ? (+speed.value).toFixed(2)+'×' : 'Manual'
+    panel('[data-zoom]').textContent = out.toFixed(2)+'×'
+    panel('[data-incoming]').textContent = into.toFixed(2)+'×'
+    incoming.setAttribute('aria-valuetext', (into*100).toFixed(0)+'% of final scale')
+    duration.setAttribute('aria-valuetext',seconds+' seconds')
+    compare.textContent = !linked && into===1 ? 'Restore motion' : 'Try static'
     status.textContent = reduced.matches ? 'Reduced motion is on. Scene changes are instant.' : hints[value]
   }
-  for (const field of [arrival,effect,easing,zoom,duration]) field.oninput = sync
+  compare.onclick = () => {
+    if (!matched.checked && +manual.into===1) {
+      matched.checked = previousMode?.linked ?? true
+      if (previousMode) manual = previousMode.manual
+      previousMode = undefined
+    } else {
+      previousMode = {linked:matched.checked,manual}
+      manual = {out:zoom.value,into:'1'}
+      matched.checked = false
+    }
+    sync()
+  }
+  matched.onchange = () => {
+    if (!matched.checked) manual = {out:zoom.value,into:incoming.value}
+    previousMode = undefined
+    sync()
+  }
+  zoom.oninput = () => { manual.out = zoom.value; sync() }
+  incoming.oninput = () => { manual.into = incoming.value; sync() }
+  for (const field of [arrival,effect,easing,speed,duration]) field.oninput = sync
   reduced.addEventListener('change',sync)
   viewer.canvas.addEventListener('transitionStart',()=>{ status.textContent='Changing scenes…' })
   viewer.canvas.addEventListener('sceneChanged',sync)

@@ -354,9 +354,20 @@ body {font-weight:500}
 .explore select,.explore input {display:block;margin-top:4px;width:100%;height:42px}
 .explore select,.explore button {border-radius:12px;border:1px solid #ffffff3d;background:#173450;color:#fff;padding:0 8px;font-size:14px}
 .explore button {flex:1}
+.gyro-filter {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:13px;font-weight:650;color:#c5d8ed}
+.gyro-filter select {margin:0;width:min(60%,240px);height:38px}
 .explore [data-sensor],.explore-options button {background:var(--mint);color:#09233a}
 .explore [data-sensor]:hover,.explore-options button:hover {background:#baf9e9}
 .explore details .explore-options {padding:4px 0 14px}
+.walk-timing {display:grid;grid-template-columns:1fr 1fr minmax(100px,.8fr);align-items:center;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff21}
+.walk-timing label {min-width:0;font-size:13px;font-weight:650}
+.walk-timing output {float:right}
+.walk-timing input {display:block;height:30px;width:100%;cursor:pointer}
+.walk-timing button {font-size:13px;min-height:38px}
+.walk-timing label:only-of-type,.walk-timing label:has(+ [hidden]) {grid-column:1/-1}
+.walk-lock:not([hidden]) {display:flex;gap:8px;align-items:center;font-size:13px;margin:0 0 8px;cursor:pointer}
+.walk-lock input {width:17px;height:17px}
+.explore input:disabled {cursor:default;opacity:.5}
 @media(max-width:510px) {
   .explore {padding:10px 12px 0}
   .explore-head {margin-bottom:6px}
@@ -364,9 +375,13 @@ body {font-weight:500}
   .explore output {font-size:11px}
   .explore-options {grid-template-columns:1fr 1fr;gap:7px}
   .explore-options button {grid-column:1/-1}
-  .explore details .explore-options {grid-template-columns:1fr 1.1fr 1fr}
+  .explore details .explore-options {grid-template-columns:minmax(120px,1.5fr) 1fr 1fr}
+  .explore details output {display:block}
   .explore button,.explore select {padding:0 5px;font-size:12px}
   .explore p {line-height:1.35}
+  .walk-timing {grid-template-columns:1fr 1fr 78px;gap:9px;margin-top:9px;padding-top:7px}
+  .walk-timing label {font-size:12px}
+  .walk-timing output {float:none;display:block}
 }
 @media(max-height:460px) {
   .explore {padding:6px 12px 0}

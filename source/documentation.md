@@ -1,13 +1,13 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.6.0 documentation"
+title: "Avansel Viewer 0.7.0 documentation"
 description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
 ---
 
 # Quick start <a id="start-here"></a>
 
-[Search the 0.6.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
+[Search the 0.7.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
 
 Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-screen examples, drag to look around and scroll or pinch to zoom. The viewer needs WebGL and a container with a nonzero height.
 
@@ -20,7 +20,7 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.7.0/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
@@ -32,10 +32,10 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 
 ### npm <a id="npm"></a>
 
-Install the [0.6.0 release](https://github.com/avansel/viewer/releases/tag/v0.6.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.7.0 release](https://github.com/avansel/viewer/releases/tag/v0.7.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.6.0/avansel-0.6.0.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.7.0/avansel-0.7.0.tgz
 ```
 
 ```js
@@ -47,7 +47,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.6.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.7.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -94,7 +94,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.6.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.7.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -271,7 +271,7 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
 <button id="play" disabled>Play</button>
 <button id="stop">Cancel</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.7.0/avansel.js'
 
   const host = document.querySelector('#view')
   const viewer = new Avansel(host)
@@ -326,7 +326,7 @@ The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 w
 <button id="center">Recenter</button>
 <output id="status" aria-live="polite"></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.7.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const status = document.querySelector('#status')
   const toggle = document.querySelector('#toggle')
@@ -355,7 +355,18 @@ The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 w
 
 **Access and fallback.** Motion is off initially. Call `enableGyroscope()` directly from the button handler. The result is a promise of a [session state](/api/#GyroscopeState). On gated browsers the state goes from `permission-required` to `requesting`. The viewer waits in `starting` until the first finite reading. Only `active` controls the camera. On `unsupported`, `denied` or `error`, leave drag and zoom available. The viewer never stores sensor readings persistently or transmits them.
 
-**Options.** `enableGyroscope({smoothing: 0.085, timeout: 3})` uses seconds. Smoothing is a nonnegative quaternion filter time constant. Zero follows readings directly. The initial timeout must be greater than 0 and at most 60. Missing valid samples for 10 seconds during use ends the session with an error. Use the enable button to retry.
+**Direct tracking.** Starting in 0.7.0, the first valid reading sets the reference. On each frame the viewer uses the latest reading with no added smoothing. The sensor, operating system, browser and display still affect response time. In the [phone demo](/examples/gyroscope/), turn, stop and compare **Off · Direct** with **Light · 20 ms** and **Smooth · 85 ms**. Larger values reduce jitter and add lag.
+
+```js
+// Call one of these from a button handler.
+await viewer.enableGyroscope()                       // Direct tracking
+// await viewer.enableGyroscope({ smoothing: 0.02 })  // Light filtering
+// await viewer.enableGyroscope({ smoothing: 0.085 }) // Previous 0.6.0 default
+```
+
+Call `enableGyroscope` again during an active session to change the filter without another permission prompt. Pass `{smoothing: 0}` for direct tracking on either 0.6.0 or 0.7.0.
+
+**Options.** Both options use seconds. `smoothing` is a nonnegative filter time constant, with a default of 0. The initial `timeout` defaults to 3 and must be greater than 0 and at most 60. Missing valid samples for 10 seconds during use ends the session with an error. Use the enable button to retry.
 
 **Camera ownership.** The first sample calibrates to the displayed view, with a level horizon and no absolute compass requirement. Screen rotation, recentering, a new scene or a manual drag rebase the reference. Turning directly through vertical can suppress yaw near the pole. Pinch and wheel still zoom. Enabling cancels a conflicting camera tween when readings begin. Disable before calling `animateView`. Use `setView` to establish a new starting view. Autoplay waits while motion input is active and follows its interaction settings after disable. Stop and hidden pages suspend listening. Start or visibility restores listening and recalibrates.
 
@@ -382,7 +393,7 @@ Set `northLng` to the local longitude of a shared reference such as the same hal
 <button id="keep">Keep direction</button>
 <button id="custom">Custom view</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.6.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.7.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const images = 'https://avansel.github.io/assets/images/'
   /** @type {import('avansel').SceneSpec[]} */
@@ -426,12 +437,26 @@ viewer.goToScene('park', {
 
 * `none` is the default. The scene switches as soon as the new base image is ready.
 * `crossfade` dissolves the old frame into the new one.
-* `walk-in` magnifies the outgoing frame as it fades.
+* `walk-in` moves both panoramas at the same relative speed around the same point. It ramps up for the first 20% of the duration, dissolves between views at a steady speed over the middle 60%, then eases into the final view.
 * `fly-in` reveals the new image radially while magnifying the outgoing one. It falls back to crossfade without CSS mask support.
 
-Duration is finite nonnegative seconds (default 0.6). Zero, reduced motion, a stopped loop or unavailable frame capture switches immediately. Easing defaults to `easeInOutCubic`. Use a [named curve or function](#tweens) with finite output. Zoom ranges from 1 to 2 (default 1.25). The center uses fractions from 0 to 1 from the top left, defaulting to the clicked visible marker or the middle of the viewport. These are image effects. They do not simulate depth or change final FOV.
+### Walk-in zoom
 
-One outgoing frame of at most 1,048,576 pixels is kept temporarily. The committed destination renders at its final angle under this frame. The [transitionStart](/api/#transitionStart) event precedes sceneChanged and panoLoad for an animated switch. Wait for transitionEnd for interactive overlays. Drag, wheel, programmatic view changes, another load, a hidden page, stop, destroy or WebGL context loss can trigger transitionCancel. The destination stays committed. Overlays are hidden and automatic motion waits during the effect.
+Use `transition:'walk-in'` for a synchronized 1.2 second move. In the [interactive tour](/examples/navigation/), adjust **Duration** and **Speed** before switching scenes. Use **Try static** to hold the destination still on the next change, then **Restore motion** to compare. In **Curve and zoom**, uncheck **Match speeds** to set the two magnifications independently.
+
+```js
+viewer.goToScene('canyon', {
+  transition: {type:'walk-in', duration:1.2, speed:1}
+})
+```
+
+The nonnegative speed multiplier defaults to 1. At 1× over 1.2 seconds the outgoing view grows to 1.15× and the destination starts at 1/1.15 (about 0.87×). A longer duration at the same speed increases the distance traveled. The outgoing scale is capped at 2×, and the 130° field-of-view limit can shorten both movements. Speed 0 gives a dissolve without zoom.
+
+Set `zoom` to specify a fixed outgoing scale instead of speed. By default the incoming view starts at its reciprocal. Both projections use the same exponential scale curve and zoom center, including off-center hotspots. A custom easing overrides the default steady walking curve. For independent motion, supply `incomingZoom` (0.5–1). At 1 the destination stays still and the outgoing fade lasts the full duration. The temporary projection keeps `getView()` at the committed scene view. Interrupting the transition restores the exact destination projection. Other effects ignore speed and incoming scale.
+
+Duration is finite nonnegative seconds. Crossfade and fly-in default to 0.6 seconds and `easeInOutCubic`. Zero, reduced motion, a stopped loop or unavailable frame capture switches immediately. Use a [named curve or function](#tweens) with finite output. Explicit zoom ranges from 1 to 2. Fly-in defaults to 1.25. The center uses fractions from 0 to 1 from the top left, defaulting to the clicked visible marker or the middle of the viewport. These are image effects. They do not simulate depth or change final FOV.
+
+One outgoing frame of at most 1,048,576 pixels is kept temporarily. The destination faces its resolved heading from its first frame. The [transitionStart](/api/#transitionStart) event precedes sceneChanged and panoLoad for an animated switch. Wait for transitionEnd for interactive overlays. Drag, wheel, programmatic view changes, another load, a hidden page, stop, destroy or WebGL context loss can trigger transitionCancel. The destination stays committed. Overlays are hidden and automatic motion waits during the effect.
 
 ## Virtual tours <a id="tour"></a>
 
