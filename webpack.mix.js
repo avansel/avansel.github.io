@@ -2,6 +2,7 @@ const mix = require('laravel-mix')
 require('laravel-mix-jigsaw')
 mix.disableSuccessNotifications()
 mix.setPublicPath('source/assets/build')
+require('node:fs').writeFileSync('source/_reference.json', JSON.stringify(require('./scripts/reference.cjs')))
 mix.jigsaw()
   .js('source/_assets/js/main.js', 'js')
   .postCss('source/_assets/css/main.css', 'css', [require('tailwindcss')])
@@ -20,7 +21,8 @@ const modules = {
   '0.3.2': 'avansel-032',
   '0.3.3': 'avansel-033',
   '0.4.0': 'avansel-040',
-  '0.5.0': 'avansel'
+  '0.5.0': 'avansel-050',
+  '0.6.0': 'avansel'
 }
 for (const [version, source] of Object.entries(modules)) {
   for (const file of ['avansel.js', 'avansel.js.map']) {

@@ -1,7 +1,9 @@
 import './interface'
 import './code'
+import './reference'
 import { Avansel } from 'avansel'
 import { bindControls } from './controls'
+import { gyroDemo, navigationDemo } from './explore'
 import { rotationDemo } from './auto-rotate'
 import { tweenDemo } from './tweens'
 
@@ -104,6 +106,8 @@ function tour(viewer, scenes) {
   viewer.setScenes(scenes)
 }
 
+mount('pano-gyroscope', viewer => gyroDemo(viewer, park, canyon))
+mount('pano-navigation', viewer => navigationDemo(viewer, bay, canyon))
 mount('pano-auto-rotate', viewer => rotationDemo(viewer, canyon, park))
 mount('pano-tweens', viewer => tweenDemo(viewer, park, canyon))
 
