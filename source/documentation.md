@@ -1,7 +1,7 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.4.0 documentation"
+title: "Avansel Viewer 0.5.0 documentation"
 description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
 ---
 
@@ -18,7 +18,7 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.4.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.5.0/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
@@ -30,10 +30,10 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
 
 ### npm <a id="npm"></a>
 
-Install the [0.4.0 release](https://github.com/avansel/viewer/releases/tag/v0.4.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.5.0 release](https://github.com/avansel/viewer/releases/tag/v0.5.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.4.0/avansel-0.4.0.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.5.0/avansel-0.5.0.tgz
 ```
 
 ```js
@@ -45,7 +45,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.4.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.5.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -92,7 +92,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.4.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.5.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -142,9 +142,85 @@ A new drag, wheel zoom, camera animation or `setView` stops the coast. Changing 
 
 Call `viewer.withTween(false)` for immediate dragging and zoom in either mode. This also applies `setView(view, true)` immediately. Restore the selected mouse behavior with `viewer.withTween(true)`. Explicit animations work in both settings.
 
+## Auto-rotate <a id="auto-rotate"></a>
+
+[Try autoplay with a panorama](/examples/auto-rotate/). Use **Left** or **Right** to change direction. Drag, pinch or zoom to take control. Open **Timing and easing** and use **Replay start** to try a new delay. **Switch scene** loads another panorama.
+
+Automatic rotation is off by default. Enable it before or after loading an image. Call `start()` to run the viewer.
+
+```js
+viewer.setAutoRotate(true)
+```
+
+The default camera waits 3 seconds after the first usable panorama appears, then accelerates to the right over 2 seconds. At a steady 3°/s a full turn takes 120 seconds. Pitch and zoom stay unchanged. Motion continues through 360° until interrupted.
+
+### Speed, direction and easing
+
+```js
+viewer.setAutoRotate({
+  enabled: true,
+  direction: 'left',
+  speed: 6,
+  delay: 1,
+  accelerationDuration: 2,
+  accelerationEasing: t => t * t,
+  resumeAfterInteraction: true,
+  resumeDelay: 4,
+  decelerationDuration: 1,
+  decelerationEasing: 'easeOutSine'
+})
+```
+
+Pass only the fields you want to change. For example, `viewer.setAutoRotate({speed: 8, direction: 'right'})` eases from the current signed velocity. A settings update preserves the current enabled flag unless you supply `enabled`. All time values use seconds. Speeds and times must be finite and nonnegative. Invalid settings throw before changing the current configuration.
+
+| Option | Default | Behavior |
+| --- | --- | --- |
+| `enabled` | `false` | Enable with `true` or brake with `false`. |
+| `delay` | `3` | Wait after each successful panorama load. |
+| `speed` | `3` | Degrees per second. Zero holds the view after the ramp. |
+| `direction` | `'right'` | Choose `'left'` or `'right'`. |
+| `accelerationDuration` | `2` | Ramp to the requested speed. Zero starts immediately. |
+| `accelerationEasing` | `'easeInOutCubic'` | Curve for starting and changing velocity. |
+| `resumeAfterInteraction` | `true` | Set to `false` to wait for an explicit resume. |
+| `resumeDelay` | `5` | Quiet time after the camera is free. |
+| `decelerationDuration` | `1` | Brake after a stop command. Zero stops instantly. |
+| `decelerationEasing` | `'easeOutCubic'` | Curve for braking. |
+| `allowReducedMotion` | `false` | Override the system preference only after explicit user consent. |
+
+Both easing settings accept any of the 13 [Tween presets](#tweens) or a function that maps progress from 0 to 1 to a finite fraction. Custom results are clamped to that range. The easing controls angular speed. The viewer integrates that speed on its existing frame clock.
+
+### Pause, resume and stop
+
+Provide visible controls that visitors can reach with a keyboard. These buttons work with the `viewer` from [Quick start](#start-here).
+
+```html
+<button id="pause">Pause rotation</button>
+<button id="resume">Resume rotation</button>
+<button id="stop">Stop rotation</button>
+<button id="start">Start rotation</button>
+```
+
+```js
+document.querySelector('#pause').onclick = () => viewer.pauseAutoRotate()
+document.querySelector('#resume').onclick = () => viewer.resumeAutoRotate()
+document.querySelector('#stop').onclick = () => viewer.stopAutoRotate()
+document.querySelector('#start').onclick = () => {
+  viewer.setAutoRotate({allowReducedMotion: true}).startAutoRotate()
+}
+```
+
+* Pause freezes the ramp or countdown. Resume continues it. After manual interruption with idle resume disabled, Resume begins a fresh ramp.
+* Stop and `setAutoRotate(false)` brake to zero and stay disabled across scene changes. Start enables rotation and skips the delay on a ready panorama. During loading it waits for the new image and its configured delay.
+* Drag, touch, pinch, zoom, hotspot activation, `setView` and `animateView` interrupt motion immediately. Inactivity starts after release, mouse inertia, smoothing and camera animations have finished. A paused camera tween retains camera control. Keyboard controls in the demo call `setView`.
+* A new scene cancels the previous motion. The next successful `panoLoad` starts its delay. Detail tiles leave the clock alone. A failed replacement leaves the previous view still until a successful load. Scene navigation stays manual.
+* Hidden pages and `viewer.stop()` suspend the clock. Returning to the page or calling `viewer.start()` skips hidden time. `viewer.destroy()` releases the motion and event listeners.
+* `prefers-reduced-motion: reduce` suppresses automatic rotation by default. Keep the override in a visitor-initiated Start handler.
+
+Read `viewer.getAutoRotate()` for a snapshot. `state` is `disabled`, `waiting`, `accelerating`, `rotating`, `decelerating` or `paused`. During braking, `enabled` is false and `running` stays true until motion ends. `velocity` is signed in degrees per second, positive to the right. `remainingDelay` is in seconds. `reducedMotion` reports the system preference.
+
 ## Tween animations <a id="tweens"></a>
 
-[Open the interactive example](/examples/tweens/). Start with **All channels** to cross the longitude seam while a hotspot moves and a screen label slides. **Retarget** reverses the selected channels from their displayed values. Try **Pause**, **Resume**, **Cancel** and **Switch scene**. Drag or zoom while playing to take control of the camera. The velocity readout and blend bar are independent numbers. They do not drive automatic rotation or scene transitions.
+[Open the interactive example](/examples/tweens/). Start with **All channels** to cross the longitude seam while a hotspot moves and a screen label slides. **Retarget** reverses the selected channels from their displayed values. Try **Pause**, **Resume**, **Cancel** and **Switch scene**. Drag or zoom while playing to take control of the camera. The velocity readout and blend bar are independent numbers. For continuous rotation, use the [auto-rotate example](/examples/auto-rotate/).
 
 ### Camera motion
 
@@ -193,7 +269,7 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
 <button id="play" disabled>Play</button>
 <button id="stop">Cancel</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.4.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.5.0/avansel.js'
 
   const host = document.querySelector('#view')
   const viewer = new Avansel(host)

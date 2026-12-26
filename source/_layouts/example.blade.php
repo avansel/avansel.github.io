@@ -12,13 +12,15 @@
             <button type="button" data-mouse-mode="classic" aria-pressed="false" title="Smoothly follow the mouse as in 0.3.2">Classic</button>
             <button type="button" data-mouse-mode="inertia" aria-pressed="true" title="Follow the pointer directly and coast on release">Inertia</button>
         </div>
-        @if ($page->demo === 'tweens')
+        @if (in_array($page->demo, ['tweens','auto-rotate']))
             <div class="motion-tools">@include('_partials.controls')</div>
         @endif
         <a class="glass-btn" href="/documentation/#{{ $page->sectionId }}" title="View documentation" aria-label="View documentation"><svg class="icon"><use href="#code"/></svg></a>
     </div>
     @if ($page->demo === 'tweens')
         @include('_partials.tweens')
+    @elseif ($page->demo === 'auto-rotate')
+        @include('_partials.auto-rotate')
     @elseif ($page->demo !== 'grid')
         <div class="example-bottom">
             @if ($page->demo === 'tour')
