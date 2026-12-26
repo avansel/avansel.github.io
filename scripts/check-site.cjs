@@ -20,7 +20,7 @@ for (const page of pages) {
     count++
   }
 }
-for (const name of ['tweens','hotspots','polygons','tour','sphere','multires-1','multires-2']) {
+for (const name of ['auto-rotate','tweens','hotspots','polygons','tour','sphere','multires-1','multires-2']) {
   const page = 'examples/'+name+'/index.html'
   assert(pages.includes(page), 'Missing example '+name)
   const html = fs.readFileSync(path.join(root, page), 'utf8')

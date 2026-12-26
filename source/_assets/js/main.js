@@ -2,6 +2,7 @@ import './interface'
 import './code'
 import { Avansel } from 'avansel'
 import { bindControls } from './controls'
+import { rotationDemo } from './auto-rotate'
 import { tweenDemo } from './tweens'
 
 function mount(id, setup) {
@@ -103,6 +104,7 @@ function tour(viewer, scenes) {
   viewer.setScenes(scenes)
 }
 
+mount('pano-auto-rotate', viewer => rotationDemo(viewer, canyon, park))
 mount('pano-tweens', viewer => tweenDemo(viewer, park, canyon))
 
 mount('pano-home', viewer => {

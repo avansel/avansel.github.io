@@ -1,8 +1,10 @@
 import { strict as assert } from 'node:assert'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { chromium, firefox, webkit } from 'playwright'
 
 // Serve production bytes locally, including the absolute imports in the copyable snippet.
+const { version } = JSON.parse(readFileSync('node_modules/avansel/package.json','utf8'))
 const origin = 'https://avansel.github.io'
 const route = async (request, snippet) => {
   const url = new URL(request.request().url())
@@ -178,7 +180,7 @@ for (const engine of [chromium, firefox, webkit]) {
     await page.waitForURL(origin + '/documentation/#tweens')
     const code = page.locator('pre code').filter({hasText:'Animate a camera and a hotspot'})
     snippet = await code.textContent()
-    assert(snippet.includes('avansel-0.4.0/avansel.js'))
+    assert(snippet.includes('avansel-'+version+'/avansel.js'))
     assert.equal(await code.locator('xpath=../..').getByRole('button',{name:'Copy code'}).count(),1)
     await page.goto(origin + '/sample')
     await page.getByRole('button',{name:'Play', exact:true}).click()
