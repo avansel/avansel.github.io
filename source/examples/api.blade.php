@@ -47,16 +47,20 @@ import { Avansel, Tweens, easings, mapHeading, resolveArrival } from 'https://av
 const $ = id => document.getElementById(id)
 const host = $('view')
 const ui = $('commands')
-const asset = 'https://avansel.github.io/assets/images/'
+const images = 'https://avansel.github.io/assets/images/poznan/'
 /** @type {import('avansel').SceneSpec[]} */
 const scenes = [
-  { id:'canyon',type:'sphere',source:asset+'pano.jpg',northLng:0,
-    hotspots:[{id:'go',label:'Walk to park',target:'park',lat:5,lng:90}] },
-  { id:'park',type:'sphere',source:asset+'park.jpg',northLng:180,
-    hotspots:[{id:'back',label:'Return',target:'canyon',lat:5,lng:62}] }
+    { id:'square', type:'sphere', source:images+'square.jpg', northLng:83.1,
+      view:{lat:6,lng:174,fov:70},
+      hotspots:[{id:'path', label:'Fontanna Wolności', target:'fountain',
+        lat:-2.38, lng:173.12, reverseHotspotId:'return'}] },
+    { id:'fountain', type:'sphere', source:images+'fountain.jpg', northLng:123.1,
+      view:{lat:9,lng:223,fov:88},
+      hotspots:[{id:'return', label:'Plac Wolności', target:'square',
+        lat:-5.01, lng:33.08, reverseHotspotId:'path'}] }
 ]
 /** @type {import('avansel').TourOptions} */
-const defaults = {navigation:'walkthrough',transition:{type:'walk-in',duration:1}}
+const defaults = {navigation:'walkthrough',transition:{type:'walk-in',duration:0.9}}
 const target = {}
 let viewer, events, job, log = []
 function show(value) {
@@ -131,18 +135,18 @@ button('Project center',()=>{
   return {...d,...viewer.viewToScreen(d)}
 })
 heading('Scenes and transitions')
-button('Walk',()=>viewer.goToScene(viewer.getSceneId()==='park'?'canyon':'park'))
-button('Keep heading',()=>viewer.goToScene(viewer.getSceneId()==='park'?'canyon':'park',
+button('Walk',()=>viewer.goToScene(viewer.getSceneId()==='square'?'fountain':'square'))
+button('Keep heading',()=>viewer.goToScene(viewer.getSceneId()==='square'?'fountain':'square',
   {navigation:'keep-direction',transition:'fly-in'}))
 button('Predict',()=>{
-  const i=viewer.getSceneId()==='park'?1:0
+  const i=viewer.getSceneId()==='fountain'?1:0
   const view=viewer.getView()
   return {lng:mapHeading(view.lng,scenes[i].northLng,scenes[1-i].northLng),
     walk:resolveArrival(scenes[i],scenes[1-i],view,defaults)}
 })
 button('Sphere',()=>viewer.sphere(scenes[0].source))
-button('Tiles',()=>viewer.multires([{size:374,tileSize:374}],
-  ()=>side=>asset+'multires-1/1/'+side+'0_0.jpg'))
+button('Tiles',()=>viewer.multires([{size:128,tileSize:512}],
+  ()=>side=>images+'tiles/1/'+side+'0_0.jpg'))
 button('Reload tour',()=>viewer.setScenes(scenes,defaults))
 heading('Markers and regions')
 button('Add',()=>{

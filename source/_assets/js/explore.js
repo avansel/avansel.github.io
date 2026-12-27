@@ -1,31 +1,31 @@
 import { easings, mapHeading } from 'avansel'
+import { square, fountain, names, onward, back } from './poznan'
 import { bindControls } from './controls'
 
 const panel = selector => document.querySelector('.explore '+selector)
 const degrees = value => Math.round(value)%360 + '°'
 
-function display(viewer, scenes) {
+function display(viewer, scenes, showHeading = false) {
   bindControls(viewer, Object.fromEntries(scenes.map(scene=>[scene.id,scene.view])))
   const bearing = panel('[data-bearing]')
   const render = () => {
     const scene = scenes.find(s=>s.id===viewer.getSceneId())
     if (!scene) return
     const {lng,lat} = viewer.getView()
-    const text = scene.northLng === undefined
+    const text = !showHeading || scene.northLng === undefined
       ? 'Yaw '+degrees(lng)+' · Pitch '+Math.round(lat)+'°'
       : 'Local '+degrees(lng)+' · Heading '+degrees(mapHeading(lng,scene.northLng,0))
     if (bearing.textContent !== text) bearing.textContent = text
   }
   viewer.canvas.addEventListener('viewChanged',render)
   viewer.canvas.addEventListener('sceneChanged',()=>{
-    const names = {park:'Park',canyon:'Canyon',bay:'Marina'}
     panel('[data-scene]').textContent = names[viewer.getSceneId()]
     render()
   })
 }
 
-export function gyroDemo(viewer,park,canyon) {
-  const scenes = [{...park,view:{lng:248,lat:-6,fov:70}},{...canyon,view:{lng:90,lat:0,fov:70}}]
+export function gyroDemo(viewer,fountain,avenue) {
+  const scenes = [{...fountain,view:{lng:248,lat:-6,fov:70}},{...avenue,view:{lng:90,lat:0,fov:70}}]
   display(viewer,scenes)
   const toggle = panel('[data-sensor]')
   const center = panel('[data-center]')
@@ -73,19 +73,17 @@ export function gyroDemo(viewer,park,canyon) {
   observe(viewer.getGyroscopeState())
   panel('[data-switch]').onclick = () => {
     const id = viewer.getSceneId()
-    if (id) viewer.goToScene(id==='park'?'canyon':'park')
+    if (id) viewer.goToScene(id==='fountain'?'avenue':'fountain')
   }
   viewer.setScenes(scenes)
 }
 
-export function navigationDemo(viewer,bay,canyon) {
+export function navigationDemo(viewer) {
   const scenes = [
-    {...bay,northLng:60,view:{lat:-6,lng:150,fov:74},
-      hotspots:[{id:'path',target:'canyon',label:'To canyon',lat:5,lng:150,reverseHotspotId:'return'}]},
-    {...canyon,northLng:240,view:{lat:-5,lng:95,fov:74},
-      hotspots:[{id:'return',target:'bay',label:'To marina',lat:5,lng:270,reverseHotspotId:'path'}]}
+    {...square,view:{lat:-13,lng:173.1,fov:70},hotspots:[onward]},
+    {...fountain,hotspots:[back]}
   ]
-  display(viewer,scenes)
+  display(viewer,scenes,true)
   const status = panel('[data-status]')
   const next = panel('[data-switch]')
   const arrival = panel('[name=arrival]')
@@ -104,14 +102,14 @@ export function navigationDemo(viewer,bay,canyon) {
   const reduced = matchMedia('(prefers-reduced-motion: reduce)')
   const hints = {
     'walkthrough':'The return marker lands behind you. Turn around to find it.',
-    'keep-direction':'Compare the heading before and after. Local angles differ by 180°.',
+    'keep-direction':'Compare the heading before and after. The two local angles differ by 40°.',
     'default-view':'Each panorama opens at its own starting angle.',
     custom:'Arrive at 120° with a 55° field of view.'
   }
   function sync() {
     const id = viewer.getSceneId()
     if (!id) return
-    const target = id==='bay' ? 'canyon' : 'bay'
+    const target = id==='square' ? 'fountain' : 'square'
     const value = arrival.value
     const walk = effect.value==='walk-in'
     const linked = walk && matched.checked
@@ -128,9 +126,9 @@ export function navigationDemo(viewer,bay,canyon) {
       arrival:value==='custom'?{lat:0,lng:120,fov:55}:undefined,
       transition
     }
-    viewer.updateHotspot(id==='bay'?'path':'return',settings)
+    viewer.updateHotspot(id==='square'?'path':'return',settings)
     next.disabled = false
-    next.textContent = id==='bay'?'To canyon':'To marina'
+    next.textContent = id==='square'?'To fountain':'To square'
     next.onclick = () => viewer.goToScene(target,settings)
     document.querySelectorAll('[data-walk]').forEach(node=>{ node.hidden = !walk })
     easing.options[0].textContent = walk ? 'Steady walk' : 'Default'
@@ -175,4 +173,5 @@ export function navigationDemo(viewer,bay,canyon) {
   viewer.canvas.addEventListener('transitionStart',()=>{ status.textContent='Changing scenes…' })
   viewer.canvas.addEventListener('sceneChanged',sync)
   viewer.setScenes(scenes,{navigation:'walkthrough'})
+  viewer.canvas.addEventListener('transitionEnd',sync)
 }

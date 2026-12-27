@@ -5,7 +5,7 @@ demo: navigation
 heading: Scene transitions
 sectionId: navigation
 title: Scene transitions · Avansel Viewer
-description: Compare a walkthrough, world heading and explicit arrival across a JPEG and a tiled panorama.
+description: Walk from Plac Wolności to the fountain in Poznań. Compare the return direction, a shared heading and a custom view.
 ---
 
 <div id="pano-navigation" class="pano"></div>

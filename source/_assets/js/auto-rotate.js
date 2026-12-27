@@ -1,7 +1,7 @@
 import { easings } from 'avansel'
 import { bindControls } from './controls'
 
-export function rotationDemo(viewer, canyon, park) {
+export function rotationDemo(viewer, market, fountain) {
   const panel = document.querySelector('.rotation-panel')
   const find = selector => panel.querySelector(selector)
   const button = name => find('[data-rotate="' + name + '"]')
@@ -9,7 +9,7 @@ export function rotationDemo(viewer, canyon, park) {
   const play = button('play'), stop = button('stop')
   const phase = find('[data-phase]'), hint = find('[data-rotate-hint]')
   const yaw = find('[data-yaw]'), velocity = find('[data-velocity]')
-  const home = {canyon:{lat:-4,lng:101,fov:68}, park:{lat:-9,lng:245,fov:69}}
+  const home = {market:{lat:9,lng:117,fov:68}, fountain:fountain.view}
   const labels = {disabled:'Stopped', waiting:'Waiting', accelerating:'Accelerating',
     rotating:'Rotating', decelerating:'Braking', paused:'Paused'}
   let ready = false, allowed = false
@@ -55,7 +55,7 @@ export function rotationDemo(viewer, canyon, park) {
     ready = false
     play.disabled = stop.disabled = button('scene').disabled = true
     text(phase, 'Loading')
-    viewer.goToScene(viewer.getSceneId() === 'canyon' ? 'park' : 'canyon')
+    viewer.goToScene(viewer.getSceneId() === 'market' ? 'fountain' : 'market')
   }
   button('replay').onclick = () => {
     viewer.pauseAutoRotate().stopAutoRotate().setAutoRotate(true)
@@ -101,5 +101,5 @@ export function rotationDemo(viewer, canyon, park) {
   let meter = setInterval(refresh,100)
   window.addEventListener('pagehide', () => clearInterval(meter))
   window.addEventListener('pageshow', e => { if (e.persisted) meter = setInterval(refresh,100) })
-  viewer.setAutoRotate(true).setScenes([canyon, park].map(scene => ({...scene, view:home[scene.id]})))
+  viewer.setAutoRotate(true).setScenes([market, fountain].map(scene => ({...scene, view:home[scene.id]})))
 }

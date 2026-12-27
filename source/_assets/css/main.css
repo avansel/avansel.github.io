@@ -401,3 +401,13 @@ body {font-weight:500}
   .docs-grid:has(.api) .toc h2 {width:100%}
   .docs-grid:has(.api) .toc a {padding:3px 9px}
 }
+
+/* Leave room for all four scenes and touch controls on narrow screens. */
+@media (max-width:390px) {
+  .hero-bar #views {gap:3px}
+  .hero-bar .thumb {width:clamp(33px,10vw,39px);height:36px;padding:1px}
+  .hero-bar .view-tools {gap:3px}
+  .hero-bar .glass-btn {width:37px;height:37px}
+  .hero-bar {gap:5px}
+  #scene-title {font-size:12px;min-width:0;white-space:normal}
+}

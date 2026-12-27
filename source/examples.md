@@ -4,5 +4,5 @@ section: body
 collectionPage: examples
 title: "Examples · Avansel Viewer"
 heading: "Interactive examples"
-description: "Try scene transitions, gyroscope controls and automatic rotation, or open the API playground and inspect live events."
+description: "Explore Poznań in 360°. Walk through the fountain, select its glass wings or inspect the tour in the API playground."
 ---

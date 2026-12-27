@@ -9,7 +9,9 @@ description: "Install the viewer, prepare tiled panoramas locally, control the c
 
 [Search the 0.7.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
 
-Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-screen examples, drag to look around and scroll or pinch to zoom. The viewer needs WebGL and a container with a nonzero height.
+The examples follow a [four-scene walk in Poznań](/examples/tour/). Start with a single photograph, then [connect two views of the fountain](#navigation). To build the same walk in Studio, use the [English guide](https://avansel.com/en/help/walk) or [инструкцию на русском](https://avansel.com/ru/help/walk).
+
+Save the following code as `index.html` and serve it over HTTP or HTTPS. In the full-screen examples, drag to look around and scroll or pinch to zoom. The viewer needs WebGL and a container with a nonzero height.
 
 ```html
 <!doctype html>
@@ -23,7 +25,7 @@ Save this page as `index.html` and serve it over HTTP or HTTPS. In the full-scre
   import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.7.0/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
-  viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
+  viewer.sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg').start()
 </script>
 </html>
 ```
@@ -56,7 +58,8 @@ The quick start uses a [standalone ES module](/assets/build/avansel-0.7.0/avanse
 Use a 2:1 equirectangular image. A single photo works well when it fits into one GPU texture. [Open the sphere in full screen](/examples/sphere/).
 
 ```js
-viewer.sphere('/assets/images/park.jpg')
+viewer.setView({lat:5,lng:273.5,fov:71})
+viewer.sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg')
 ```
 
 <div id="pano-sphere" style="height: 400px;" class="doc-pano"></div>
@@ -65,18 +68,14 @@ The default orientation preserves existing tours. Use `viewer.sphere(url, {align
 
 ### Multiresolution <a id="multires"></a>
 
-The [five-level example](/examples/multires-1/) uses a 5,992 × 5,992 pixel cube face. Avansel first loads a small complete cube. It then requests the visible tiles for the current field of view. A fallback level has at most 8 × 8 tiles per face.
+The [five-level example](/examples/multires-1/) shows Stary Rynek with a maximum face size of 2,048 × 2,048 pixels. Avansel first loads a small complete cube. It then requests the visible tiles for the current field of view. A fallback level has at most 8 × 8 tiles per face.
 
 ```js
-const levels = [
-  {tileSize:374, size:374, fallback:true},
-  {tileSize:512, size:749},
-  {tileSize:512, size:1498},
-  {tileSize:512, size:2996},
-  {tileSize:512, size:5992}
-]
+const levels = [128, 256, 512, 1024, 2048].map((size, i) => ({
+  size, tileSize:512, fallback:i === 0
+}))
 viewer.multires(levels, () => (face, level, x, y) =>
-  `/assets/images/multires-1/${level + 1}/${face}${y}_${x}.jpg`
+  `https://avansel.github.io/assets/images/poznan/tiles/${level + 1}/${face}${y}_${x}.jpg`
 )
 ```
 
@@ -301,7 +300,7 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
     }
     viewer.canvas.addEventListener('hotspotClick', () => play.click())
   }, {once:true})
-  viewer.sphere('https://avansel.github.io/assets/images/pano.jpg').start()
+  viewer.sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg').start()
 </script>
 </html>
 ```
@@ -319,6 +318,7 @@ The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 w
 ```html
 <!doctype html>
 <html lang="en">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Look around</title>
 <div id="pano" style="height:70vh"></div>
@@ -348,7 +348,7 @@ The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 w
   center.onclick = () => viewer.recenterGyroscope()
   viewer.canvas.addEventListener('gyroscopeChange',refresh)
   refresh()
-  viewer.sphere('https://avansel.github.io/assets/images/park.jpg').start()
+  viewer.sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg').start()
 </script>
 </html>
 ```
@@ -379,13 +379,18 @@ Call `enableGyroscope` again during an active session to change the filter witho
 
 ## Navigation <a id="navigation"></a>
 
-[Compare arrival modes in the interactive tour](/examples/navigation/). The marina and canyon illustrate different local axes using example calibrations. They are separate locations. **Keep direction** holds the heading readout while the local longitude changes by 180°. **Walk forward** places the return marker behind the visitor. Select **Custom view** for a fixed composition.
+[Start on Plac Wolności](https://avansel.com/t/dd1b0fed-297b-5253-b3b4-03cd2fad01ec?scene=01a2b9a8-9f6b-7595-b470-967050b0550a&lang=en) and select **Fontanna Wolności** on the wooden walkway. After the step, turn around to find **Plac Wolności**. In the [transition demo](/examples/navigation/), compare **Walk forward** with **Scene default**. The former puts the return arrow behind you. The latter uses the starting view saved for the photograph.
+
+The two settings solve different problems. `navigation:'walkthrough'` chooses the facing direction. The return marker at 33.08° gives an arrival longitude of 213.08°. `transition:{type:'walk-in',duration:0.9}` animates the change in 0.9 seconds. Both views show the same path. For the longer jump to Stary Rynek, the tour uses a 0.6 second dissolve.
+
+**Keep direction** uses the two example reference angles below. They differ by 40° and align the walkway approximately. They are illustrative, not surveyed compass readings.
 
 Set `northLng` to the local longitude of a shared reference such as the same hallway direction. Zero is a valid calibration. An omitted value means unknown. It is independent of the initial view, EXIF orientation, sphere alignment and texture yaw offset. Leave all marker coordinates in the local frame. Longitudes increase clockwise, with 90° at the front and 180° to the right. Use `mapHeading(lng, sourceNorth, targetNorth)` for the wrapped sum `lng - sourceNorth + targetNorth`.
 
 ```html
 <!doctype html>
 <html lang="en">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two-way tour</title>
 <div id="pano" style="height:70vh"></div>
@@ -395,20 +400,24 @@ Set `northLng` to the local longitude of a shared reference such as the same hal
 <script type="module">
   import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.7.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
-  const images = 'https://avansel.github.io/assets/images/'
+  const images = 'https://avansel.github.io/assets/images/poznan/'
   /** @type {import('avansel').SceneSpec[]} */
   const scenes = [
-    { id:'park', type:'sphere', source:images+'park.jpg', northLng:0,
-      hotspots:[{id:'next', label:'To canyon', target:'canyon', lat:0, lng:90, reverseHotspotId:'back'}] },
-    { id:'canyon', type:'sphere', source:images+'pano.jpg', northLng:180,
-      hotspots:[{id:'back', label:'To park', target:'park', lat:0, lng:265, reverseHotspotId:'next'}] }
+    { id:'square', type:'sphere', source:images+'square.jpg', northLng:83.1,
+      view:{lat:6,lng:174,fov:70},
+      hotspots:[{id:'path', label:'Fontanna Wolności', target:'fountain',
+        lat:-2.38, lng:173.12, reverseHotspotId:'return'}] },
+    { id:'fountain', type:'sphere', source:images+'fountain.jpg', northLng:123.1,
+      view:{lat:9,lng:223,fov:88},
+      hotspots:[{id:'return', label:'Plac Wolności', target:'square',
+        lat:-5.01, lng:33.08, reverseHotspotId:'path'}] }
   ]
-  viewer.setScenes(scenes, {navigation:'walkthrough', transition:'crossfade'}).start()
+  viewer.setScenes(scenes, {navigation:'walkthrough', transition:{type:'walk-in',duration:0.9}}).start()
   function go(options) {
     const id = viewer.getSceneId()
-    if (id) viewer.goToScene(id === 'park' ? 'canyon' : 'park', options)
+    if (id) viewer.goToScene(id === 'square' ? 'fountain' : 'square', options)
   }
-  document.getElementById('walk').onclick = () => go({transition:'walk-in'})
+  document.getElementById('walk').onclick = () => go({navigation:'walkthrough'})
   document.getElementById('keep').onclick = () => go({navigation:'keep-direction'})
   document.getElementById('custom').onclick = () => go({
     arrival:{lng:120,lat:0,fov:55}, transition:{type:'fly-in',duration:0.9,zoom:1.35}
@@ -426,10 +435,10 @@ For keep-direction and walkthrough, pitch and FOV are preserved within destinati
 
 ## Scene transitions <a id="transitions"></a>
 
-[Try all three effects](/examples/navigation/). Change the effect, open **Timing and zoom**, then choose a destination. Use the same options on a tour, hotspot, polygon or navigation call.
+[Try all three effects](/examples/navigation/). Change the effect, open **Curve and zoom**, then choose a destination. Use the same options on a tour, hotspot, polygon or navigation call.
 
 ```js
-viewer.goToScene('park', {
+viewer.goToScene('fountain', {
   navigation: 'keep-direction',
   transition: {type:'fly-in', duration:0.6, easing:'easeInOutCubic', zoom:1.25, center:{x:0.5,y:0.5}}
 })
@@ -445,7 +454,7 @@ viewer.goToScene('park', {
 Use `transition:'walk-in'` for a synchronized 1.2 second move. In the [interactive tour](/examples/navigation/), adjust **Duration** and **Speed** before switching scenes. Use **Try static** to hold the destination still on the next change, then **Restore motion** to compare. In **Curve and zoom**, uncheck **Match speeds** to set the two magnifications independently.
 
 ```js
-viewer.goToScene('canyon', {
+viewer.goToScene('square', {
   transition: {type:'walk-in', duration:1.2, speed:1}
 })
 ```
@@ -460,28 +469,27 @@ One outgoing frame of at most 1,048,576 pixels is kept temporarily. The destinat
 
 ## Virtual tours <a id="tour"></a>
 
-[Explore the three-scene tour](/examples/tour/). Click the highlighted river or the button to change scenes. Each scene can specify its own view and navigation targets. Here is a two-scene version to start with.
+[Open the Poznań tour](/examples/tour/) and follow **Plac Wolności → Fontanna Wolności → Stary Rynek**. Use the previous and next buttons to retrace the route. The [scene definitions](https://github.com/avansel/avansel.github.io/blob/main/source/_assets/js/poznan.js) contain four panoramas and three pairs of arrows. [See the published tour on Avansel](https://avansel.com/t/dd1b0fed-297b-5253-b3b4-03cd2fad01ec?lang=en).
+
+To start with just the square and the fountain, reuse the two scenes from [Navigation](#navigation). Give each arrow a unique ID and set its `reverseHotspotId` to the ID of the arrow pointing back. Here the first scene opens on the square.
 
 ```js
-viewer.setScenes([
-  {id:'canyon', type:'sphere', source:'/assets/images/pano.jpg',
-   hotspots:[{id:'go', label:'Visit the park', lat:9, lng:90, target:'park'}]},
-  {id:'park', type:'sphere', source:'/assets/images/park.jpg',
-   view:{lat:0, lng:90, fov:70},
-   hotspots:[{id:'back', label:'Back to the canyon', lat:0, lng:90, target:'canyon'}]}
-], 'canyon')
+viewer.setScenes(scenes, 'square', {
+  navigation:'walkthrough',
+  transition:{type:'walk-in', duration:0.9}
+}).start()
 ```
 
 A tiled scene uses `type:'multires'`, `levels` and `source`. Call `goToScene(id)` to switch and `getSceneId()` to read the current scene. The viewer keeps the old scene visible until the replacement is ready. Listen for `sceneChanged` to read `detail.previous` and `detail.id`.
 
 ### Hotspots <a id="hotspots"></a>
 
-[Explore the park with interactive hotspots](/examples/hotspots/). A hotspot can link to a new scene or open information about a point. After a panorama has loaded, add a labeled point and handle its click on the canvas.
+[Explore Plac Wolności with interactive hotspots](/examples/hotspots/). A hotspot can link to a new scene or open information about a point. With the square scene active, add a labeled point and handle its click on the canvas.
 
 ```js
-viewer.addHotspot({id:'pond', label:'Pond', lat:-13, lng:351})
+viewer.addHotspot({id:'deck', label:'Walkway', lat:-7, lng:175.5})
 viewer.canvas.addEventListener('hotspotClick', ({detail}) => {
-  if (detail.id === 'pond') console.log('The pond is beside the path.')
+  if (detail.id === 'deck') console.log('Follow the wooden path into the fountain.')
 })
 ```
 
@@ -489,14 +497,14 @@ Use `addHotspot(marker)`, `updateHotspot(id, changes)` and `removeHotspot(id)` f
 
 ### Polygons <a id="polygons"></a>
 
-[Select regions in the canyon](/examples/polygons/). Add a region to the active scene after it loads, or include an array of `polygons` in the scene definition. List corners in order within a hemisphere. Edges follow short arcs across longitude zero.
+[Select either glass wing of the fountain](/examples/polygons/). Add this outline to the square scene after it loads, or include an array of `polygons` in the scene definition. List corners in order within a hemisphere. Edges follow short arcs across longitude zero.
 
 ```js
 viewer.addPolygon({
-  id:'river', label:'Go to the park', target:'park',
+  id:'right', label:'Right wing',
   vertices:[
-    {lat:-11,lng:65}, {lat:-5,lng:87}, {lat:-3.5,lng:101},
-    {lat:-6,lng:98}, {lat:-8,lng:103}, {lat:-11,lng:96}
+    {lat:13.6,lng:178.7}, {lat:10.4,lng:181.7}, {lat:4,lng:184.3},
+    {lat:-1,lng:183}, {lat:-1.9,lng:176.9}, {lat:1.6,lng:179.1}, {lat:5.9,lng:176.9}
   ]
 })
 ```

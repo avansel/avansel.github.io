@@ -1,6 +1,7 @@
 import './interface'
 import './code'
 import './reference'
+import { avenue, square, fountain, market, names, route } from './poznan'
 import { Avansel } from 'avansel'
 import { bindControls } from './controls'
 import { gyroDemo, navigationDemo } from './explore'
@@ -88,28 +89,17 @@ mount('pano-multires-16-levels', viewer => {
   viewer.multires(levels, source)
 })
 
-const levels = [
-  {tileSize:374,size:374,fallback:true},
-  ...[749,1498,2996,5992].map(size=>({tileSize:512,size}))
-]
-const source = () => (side,l,x,y) => `/assets/images/multires-1/${l+1}/${side}${y}_${x}.jpg`
-const bay = {id:'bay', type:'multires', levels, source}
-const canyon = {id:'canyon',type:'sphere',source:'/assets/images/pano.jpg'}
-const park = {id:'park',type:'sphere',source:'/assets/images/park.jpg'}
-const front = {lat:0,lng:90,fov:70}
-const river = [
-  {lat:-11,lng:65},{lat:-5,lng:87},{lat:-3.5,lng:101},
-  {lat:-6,lng:98},{lat:-8,lng:103},{lat:-11,lng:96}
-]
-function tour(viewer, scenes) {
-  bindControls(viewer, Object.fromEntries(scenes.map(scene=>[scene.id,scene.view || front])))
-  viewer.setScenes(scenes)
+const levels = [128,256,512,1024,2048].map((size,i)=>({tileSize:512,size,fallback:i===0}))
+const source = () => (side,l,x,y) => `/assets/images/poznan/tiles/${l+1}/${side}${y}_${x}.jpg`
+function tour(viewer, scenes, options = {}) {
+  bindControls(viewer, Object.fromEntries(scenes.map(scene=>[scene.id,scene.view])))
+  viewer.setScenes(scenes, options)
 }
 
-mount('pano-gyroscope', viewer => gyroDemo(viewer, park, canyon))
-mount('pano-navigation', viewer => navigationDemo(viewer, bay, canyon))
-mount('pano-auto-rotate', viewer => rotationDemo(viewer, canyon, park))
-mount('pano-tweens', viewer => tweenDemo(viewer, park, canyon))
+mount('pano-gyroscope', viewer => gyroDemo(viewer, fountain, avenue))
+mount('pano-navigation', viewer => navigationDemo(viewer))
+mount('pano-auto-rotate', viewer => rotationDemo(viewer, market, fountain))
+mount('pano-tweens', viewer => tweenDemo(viewer, market, avenue))
 
 mount('pano-home', viewer => {
   const small = viewer.container.clientWidth < 690
@@ -119,47 +109,35 @@ mount('pano-home', viewer => {
     for (const button of buttons) button.setAttribute('aria-pressed',String(button.dataset.view===detail.id))
   })
   tour(viewer, [
-    {...bay,view:{lat:-9,lng:small?141:111,fov:small?76:49}},
-    {...canyon,view:{lat:-4,lng:105,fov:63}},
-    {...park,view:{lat:-6,lng:245,fov:69}}
+    {...square,view:{lat:3,lng:small?171:153,fov:small?66:51}},
+    fountain, avenue, {...market,view:{lat:11,lng:115,fov:60}}
   ])
 })
 
 mount('pano-sphere', viewer => {
-  const view = {lat:-9,lng:248,fov:69}
-  if (viewer.container.closest('.stage')) bindControls(viewer, {default:view})
-  viewer.setView(view).sphere(park.source)
+  if (viewer.container.closest('.stage')) bindControls(viewer, {default:avenue.view})
+  viewer.setView(avenue.view).sphere(avenue.source)
 })
 mount('pano-multires', viewer => {
-  const view = {lat:-14,lng:157,fov:62}
+  const view = {lat:9,lng:28,fov:61}
   if (viewer.container.closest('.stage')) bindControls(viewer, {default:view})
   viewer.setView(view).multires(levels,source)
 })
 
 mount('pano-tour', viewer => {
   const title = document.getElementById('scene-title')
-  const order = ['canyon','park','bay']
-  const labels = ['Canyon overlook', 'Park', 'Marina']
+  const order = route.map(scene=>scene.id)
   viewer.canvas.addEventListener('sceneChanged', ({detail}) => {
-    const i = order.indexOf(detail.id)
-    title.textContent = '0' + (i+1) + '   ' + labels[i]
+    title.textContent = (order.indexOf(detail.id)+1) + ' / ' + order.length + '  ' + names[detail.id]
   })
   document.querySelectorAll('[data-step]').forEach(button=>button.addEventListener('click',()=>{
     const index = order.indexOf(viewer.getSceneId())
-    if (index>=0) viewer.goToScene(order[(index+Number(button.dataset.step)+order.length)%order.length])
+    if (index<0) return
+    const target = order[(index+Number(button.dataset.step)+order.length)%order.length]
+    const link = route[index].hotspots.find(h=>h.target===target)
+    viewer.goToScene(target,link)
   }))
-  tour(viewer, [
-    {...canyon,
-      hotspots:[{id:'go',label:'Visit the park',lat:9,lng:90,target:'park'}],
-      polygons:[{id:'river',label:'Go to the park',target:'park',vertices:river}]},
-    {...park, view:{lat:-4,lng:230,fov:74},
-      hotspots:[
-        {id:'back',label:'Back to the canyon',lat:-13,lng:230,target:'canyon'},
-        {id:'next',label:'Visit the marina',lat:6,lng:230,target:'bay'}
-      ]},
-    {...bay,view:{lat:-10,lng:148,fov:55},
-      hotspots:[{id:'restart',label:'Canyon overlook',lat:-5,lng:148,target:'canyon'}]}
-  ])
+  tour(viewer, route, {transition:{type:'crossfade',duration:0.6}})
 })
 
 function details(viewer, type, items) {
@@ -185,28 +163,25 @@ function details(viewer, type, items) {
 
 mount('pano-hotspots', viewer => {
   const markers = [
-    {id:'pond',label:'Pond',lat:-12,lng:347,text:'The water reflects the trees on the opposite bank. Drag left along the shore to find the sculpture.'},
-    {id:'flowers',label:'Flower beds',lat:-5,lng:18,text:'A strip of pink flowers separates the pond from the gravel path. Zoom in to see the individual blooms.'},
-    {id:'bench',label:'Bench',lat:-27,lng:36,text:'This wooden bench faces the pond. Follow the curve of the path to the next bench on the other side.'}
+    {id:'glass',label:'Glass wing',lat:12,lng:171,text:'Look for the metal grid behind the glass. The two wings frame the entrance to the fountain.'},
+    {id:'deck',label:'Walkway',lat:-7,lng:175.5,text:'Follow the wooden boards between the glass wings. The next photograph in the tour was taken on this path.'},
+    {id:'pool',label:'Pool',lat:-3,lng:159.5,text:'The low rim curves around the basin. Turn right to follow it to the other side of the walkway.'}
   ]
-  const small = viewer.container.clientWidth < 640
-  if (small) {
-    markers[0].lng = 353
-    markers[1].lng = 12
-    markers[2].lng = 30
-  }
   details(viewer,'hotspot',markers)
-  tour(viewer,[{...park,view:{lat:-12,lng:12,fov:small?89:61},hotspots:markers}])
+  tour(viewer,[{...square,view:{lat:4,lng:169,fov:viewer.container.clientWidth<640?69:42},hotspots:markers}])
 })
 
 mount('pano-polygons', viewer => {
   const areas = [
-    {id:'river', label:'River bend',vertices:river,text:'The river widens as it curves through the canyon. This region uses six points along the waterline.'},
-    {id:'ridge', label:'Canyon wall',vertices:[
-      {lat:7,lng:55},{lat:6.7,lng:65},{lat:5,lng:75},{lat:4,lng:85},{lat:3,lng:94},
-      {lat:0,lng:94},{lat:-2,lng:78},{lat:-2,lng:62},{lat:1,lng:55}
-    ],text:'Layers of rock form a long ridge above the river. The region stays attached to the ridge while the view rotates.'}
+    {id:'left',label:'Left wing',vertices:[
+      {lat:5.4,lng:162.6},{lat:17.6,lng:167.5},{lat:15.9,lng:176.4},{lat:14,lng:178},
+      {lat:9.7,lng:178},{lat:1.6,lng:169.1},{lat:-1.8,lng:171.6},{lat:-1.8,lng:170.1}
+    ],text:'This outline follows the sloping glass and the narrow support at the base. Drag the view to see the edges stay on the structure.'},
+    {id:'right',label:'Right wing',vertices:[
+      {lat:13.6,lng:178.7},{lat:10.4,lng:181.7},{lat:4,lng:184.3},
+      {lat:-1,lng:183},{lat:-1.9,lng:176.9},{lat:1.6,lng:179.1},{lat:5.9,lng:176.9}
+    ],text:'The opposite wing has its own outline and click action. The wooden walkway between the two shapes remains open.'}
   ]
   details(viewer,'polygon',areas)
-  tour(viewer,[{...canyon,view:{lat:-3,lng:84,fov:viewer.container.clientWidth<640?81:45},polygons:areas}])
+  tour(viewer,[{...square,view:{lat:7,lng:173.5,fov:viewer.container.clientWidth<640?61:36},polygons:areas}])
 })

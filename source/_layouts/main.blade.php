@@ -7,6 +7,10 @@
   </header>
   @if ($page->collectionPage === 'examples')
     @include('_partials.cards')
+    <p class="muted mt-10 text-sm">Poznań photographs © <a class="underline" href="https://avansel.com/@grinev">Roman Grinev</a>.
+      <a class="underline" href="https://avansel.com/t/dd1b0fed-297b-5253-b3b4-03cd2fad01ec?lang=en">Explore the original tour</a> or
+      <a class="underline" href="https://avansel.com/en/help/walk">make a walk in Studio</a>.
+    </p>
   @elseif ($page->collectionPage === 'partners')
     <div class="grid gap-5 md:grid-cols-2">
       @foreach ([['Avansel','https://www.avansel.com/','Virtual tours and 360° photography.'],['Grinev Studio','https://grinev.studio/','Web development and interactive experiences.']] as $partner)
