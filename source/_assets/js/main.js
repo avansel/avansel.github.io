@@ -121,7 +121,7 @@ mount('pano-sphere', viewer => {
 mount('pano-multires', viewer => {
   const view = {lat:9,lng:28,fov:61}
   if (viewer.container.closest('.stage')) bindControls(viewer, {default:view})
-  viewer.setView(view).multires(levels,source)
+  viewer.setView(view).multires(levels,source,{minFov:12})
 })
 
 mount('pano-tour', viewer => {
