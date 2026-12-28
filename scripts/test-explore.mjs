@@ -42,6 +42,18 @@ for (const engine of [chromium,firefox,webkit].filter(e=>!names||names.includes(
         }),'Panel overflow at '+width)
       }
     }
+    await page.goto(origin+'/examples/mouse-hover/')
+    await page.locator('#pano-hover canvas').waitFor()
+    const hover = page.locator('[data-hover]')
+    await hover.click()
+    assert.equal(await hover.getAttribute('aria-pressed'),'false')
+    await hover.click()
+    await page.locator('[name=angle]').press('ArrowRight')
+    assert.equal(await page.locator('[data-angle]').innerText(),'2.5°')
+    await page.emulateMedia({reducedMotion:'reduce'})
+    await page.waitForFunction(()=>document.querySelector('[data-hover]').disabled)
+    await page.emulateMedia({reducedMotion:'no-preference'})
+    await page.waitForFunction(()=>!document.querySelector('[data-hover]').disabled)
     await page.goto(origin+'/examples/tour/')
     const at = name=>page.waitForFunction(n=>document.querySelector('#scene-title').textContent.includes(n),name)
     await at('Aleje Marcinkowskiego')

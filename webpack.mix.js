@@ -25,7 +25,8 @@ const modules = {
   '0.6.0': 'avansel-060',
   '0.7.0': 'avansel-070',
   '0.8.0': 'avansel-080',
-  '0.9.0': 'avansel'
+  '0.9.0': 'avansel-090',
+  '0.10.0': 'avansel'
 }
 for (const [version, source] of Object.entries(modules)) {
   for (const file of ['avansel.js', 'avansel.js.map']) {

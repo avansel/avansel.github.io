@@ -1,13 +1,13 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.9.0 documentation"
+title: "Avansel Viewer 0.10.0 documentation"
 description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
 ---
 
 # Quick start <a id="start-here"></a>
 
-[Search the 0.9.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
+[Search the 0.10.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
 
 The examples follow a [four-scene walk in Poznań](/examples/tour/). Start with a single photograph, then [connect two views of the fountain](#navigation). To build the same walk in Studio, use the [English guide](https://avansel.com/en/help/walk) or [инструкцию на русском](https://avansel.com/ru/help/walk).
 
@@ -22,7 +22,7 @@ Save the following code as `index.html` and serve it over HTTP or HTTPS. In the 
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.9.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.10.0/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg', {minFov:12}).start()
@@ -34,10 +34,10 @@ Save the following code as `index.html` and serve it over HTTP or HTTPS. In the 
 
 ### npm <a id="npm"></a>
 
-Install the [0.9.0 release](https://github.com/avansel/viewer/releases/tag/v0.9.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.10.0 release](https://github.com/avansel/viewer/releases/tag/v0.10.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.9.0/avansel-0.9.0.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.10.0/avansel-0.10.0.tgz
 ```
 
 ```js
@@ -49,7 +49,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.9.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.10.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -82,7 +82,7 @@ Save this example as an HTML file and serve it over HTTP or HTTPS. Use the butto
 <button id="saved">Saved view</button>
 <output id="angle"></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.9.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.10.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const photo = 'https://avansel.github.io/assets/images/poznan/square.jpg'
   const view = {lat: 6, lng: 174, fov: 42}
@@ -133,7 +133,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.9.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.10.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -182,6 +182,29 @@ viewer.setMouseMode('inertia')  // Restore the default
 A new drag, wheel zoom, camera animation or `setView` stops the coast. Changing modes also stops any leftover mouse motion.
 
 Call `viewer.withTween(false)` for immediate dragging and zoom in either mode. This also applies `setView(view, true)` immediately. Restore the selected mouse behavior with `viewer.withTween(true)`. Explicit animations work in both settings.
+
+## Mouse hover <a id="mouse-hover"></a>
+
+[Try it on Aleje Marcinkowskiego in Poznań](/examples/mouse-hover/). Move the pointer right without clicking. The camera turns slightly right, so the avenue slides left. Move back to the center or leave the viewer to ease back. Drag to turn normally.
+
+```html
+<div id="avenue" style="height: 420px"></div>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.10.0/avansel.js'
+  const viewer = new Avansel(document.querySelector('#avenue'))
+  viewer.setMouseHover({ enabled: true, maxAngle: 2, smoothing: 0.18 })
+    .sphere('/assets/images/poznan/avenue.jpg')
+    .setView({ lat: 5, lng: 273.5, fov: 71 })
+    .start()
+</script>
+```
+
+Replace the image path with your own 2:1 panorama. Hover starts disabled. Pass `true` or `false` to toggle it. An object changes just the supplied settings. Unknown options or invalid values throw.
+
+- `maxAngle` limits each axis in degrees (0–15, default 2). At high zoom the limit is at most 8% of the vertical field of view.
+- `smoothing` is a nonnegative time constant in seconds (default 0.18). Larger values ease more slowly. Zero applies the offset on the next frame.
+
+Touch, gyroscope and reduced motion leave hover inactive. The offset follows auto-rotation, stays aligned with hotspots and clears on a scene change. Use `getView()` to save the underlying view. Projection methods include hover. Hover alone emits `viewChanged` without a `cameraMove` event.
 
 ## Auto-rotate <a id="auto-rotate"></a>
 
@@ -310,7 +333,7 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
 <button id="play" disabled>Play</button>
 <button id="stop">Cancel</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.9.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.10.0/avansel.js'
 
   const host = document.querySelector('#view')
   const viewer = new Avansel(host)
@@ -366,7 +389,7 @@ The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 w
 <button id="center">Recenter</button>
 <output id="status" aria-live="polite"></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.9.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.10.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const status = document.querySelector('#status')
   const toggle = document.querySelector('#toggle')
@@ -438,7 +461,7 @@ Set `northLng` to the local longitude of a shared reference such as the same hal
 <button id="keep">Keep direction</button>
 <button id="custom">Custom view</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.9.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.10.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const images = 'https://avansel.github.io/assets/images/poznan/'
   /** @type {import('avansel').SceneSpec[]} */

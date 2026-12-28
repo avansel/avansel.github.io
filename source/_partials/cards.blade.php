@@ -1,6 +1,7 @@
 @php
     $cards = [
         'navigation'=>['Scene transitions','Walk from Plac Wolności to the fountain. Change the speed or the arrival view.'],
+        'mouse-hover'=>['Mouse hover','Move the pointer across Poznań. Adjust the angle and how smoothly the view follows.'],
         'gyroscope'=>['Gyroscope','Turn your phone to look around. Compare direct tracking with two smoothing levels.'],
         'auto-rotate'=>['Auto-rotate','Try panorama autoplay. Set speed and direction, then drag to take over.'],
         'tour'=>['Virtual tour','Follow six arrows through four scenes in Poznań, from the tree-lined avenue to Stary Rynek.'],
@@ -17,7 +18,7 @@
     @foreach (array_slice($cards,0,$limit ?? count($cards)) as $slug=>$details)
     <a href="/examples/{{ $slug }}/" class="demo-card group block">
         <div class="relative aspect-[1.82] overflow-hidden rounded-2xl bg-slate-100 dark:bg-slate-800">
-            <img src="/assets/previews/{{ ['navigation'=>'square','gyroscope'=>'fountain','api'=>'square','tweens'=>'market','auto-rotate'=>'market','sphere'=>'avenue'][$slug] ?? $slug }}.jpg" alt="" width="800" height="440" loading="lazy" class="size-full object-cover transition duration-500 motion-safe:group-hover:scale-105">
+            <img src="/assets/previews/{{ ['mouse-hover'=>'avenue','navigation'=>'square','gyroscope'=>'fountain','api'=>'square','tweens'=>'market','auto-rotate'=>'market','sphere'=>'avenue'][$slug] ?? $slug }}.jpg" alt="" width="800" height="440" loading="lazy" class="size-full object-cover transition duration-500 motion-safe:group-hover:scale-105">
             <span class="absolute right-4 top-4 grid size-9 place-items-center rounded-full bg-black/35 text-white backdrop-blur-md transition-colors group-hover:bg-accent"><svg class="icon size-[18px]"><use href="#diagonal"/></svg></span>
         </div>
         <h3 class="mt-4 text-[21px] font-extrabold tracking-tight group-hover:text-accent dark:group-hover:text-blue-400">{{ $details[0] }}</h3>

@@ -2,7 +2,7 @@
 <html lang="en">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>API playground · Avansel Viewer 0.9.0</title>
+<title>API playground · Avansel Viewer 0.10.0</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#0a192b;color:#eef6ff;font:15px system-ui}
@@ -30,7 +30,7 @@ small{color:#aac4dc}
 }
 </style>
 <header><a href="https://avansel.github.io/examples/">‹ Examples</a>
-<h1>API playground <small>0.9.0</small></h1>
+<h1>API playground <small>0.10.0</small></h1>
 <a href="https://avansel.github.io/api/#sample">Copy source</a></header>
 <main>
   <div id="view"></div>
@@ -42,7 +42,7 @@ small{color:#aac4dc}
   </aside>
 </main>
 <script type="module">
-import { Avansel, Tweens, easings, mapHeading, resolveArrival } from 'https://avansel.github.io/assets/build/avansel-0.9.0/avansel.js'
+import { Avansel, Tweens, easings, mapHeading, resolveArrival } from 'https://avansel.github.io/assets/build/avansel-0.10.0/avansel.js'
 
 const $ = id => document.getElementById(id)
 const host = $('view')

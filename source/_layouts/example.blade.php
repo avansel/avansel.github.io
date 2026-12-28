@@ -12,12 +12,28 @@
             <button type="button" data-mouse-mode="classic" aria-pressed="false" title="Smoothly follow the mouse as in 0.3.2">Classic</button>
             <button type="button" data-mouse-mode="inertia" aria-pressed="true" title="Follow the pointer directly and coast on release">Inertia</button>
         </div>
-        @if (in_array($page->demo, ['tweens','auto-rotate','gyroscope','navigation']))
+        @if (in_array($page->demo, ['mouse-hover','tweens','auto-rotate','gyroscope','navigation']))
             <div class="motion-tools">@include('_partials.controls')</div>
         @endif
         <a class="glass-btn" href="/documentation/#{{ $page->sectionId }}" title="View documentation" aria-label="View documentation"><svg class="icon"><use href="#code"/></svg></a>
     </div>
-    @if ($page->demo === 'tweens')
+    @if ($page->demo === 'mouse-hover')
+        <section class="rotation-panel hover-panel" aria-label="Hover settings">
+            <div class="rotation-head">
+                <strong>Aleje Marcinkowskiego · Poznań</strong>
+                <button type="button" aria-pressed="true" data-hover>Mouse hover</button>
+            </div>
+            <div class="hover-options">
+                <label class="rotation-speed">Angle <span data-angle>2°</span>
+                    <input type="range" name="angle" min="0" max="8" value="2" step="0.5">
+                </label>
+                <label class="rotation-speed">Smoothing <span data-ease>0.18 s</span>
+                    <input type="range" name="smoothing" min="0" max="0.6" value="0.18" step="0.01">
+                </label>
+            </div>
+            <p role="status" data-hover-hint>Move your mouse without clicking.</p>
+        </section>
+    @elseif ($page->demo === 'tweens')
         @include('_partials.tweens')
     @elseif ($page->demo === 'auto-rotate')
         @include('_partials.auto-rotate')

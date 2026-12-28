@@ -50,6 +50,7 @@ add('getView','Fresh displayed position in degrees. Defaults to latitude 0°, lo
 add('setView','Omitted fields retain their current values. Nonfinite values throw. Latitude clamps to ±90°, longitude wraps to [0,360) and FOV clamps to the active resolution limit through 130°. The initial minimum is 0.0055°. Smooth defaults to false. Interrupts inertia, camera tween and transition.','Reset')
 add('screenToView','Pass viewport client coordinates in CSS pixels. Returns angles in degrees and a normalized world ray. Zero-sized views throw.','Project center')
 add('viewToScreen','Project a direction in degrees into viewport CSS pixels. Check visible before placing a UI element.','Project center')
+add('setMouseHover','Opt into a slight turn toward the mouse. Configure maxAngle in degrees and smoothing in seconds. The temporary offset respects reduced motion and does not change getView().','Move the mouse → adjust Angle',undefined,'mouse-hover')
 add('setMouseMode','Inertia follows the grabbed point and coasts after release. Classic uses smoothed panning. Default inertia, speed decays to 10% in 360 ms. Unknown modes throw.','Classic → Inertia')
 add('withTween','Enabled by default. False makes dragging, wheel and setView immediate and stops inertia. Explicit animations have separate timing.','Direct → Smooth')
 
@@ -96,7 +97,7 @@ event('panoLoad',request,'First usable image or complete fallback cube rendered.
 event('panoDetail',request,'Detail is ready. Can repeat when visible tiles change. A sphere normally fires once after load.','Tiles')
 event('panoError',request+', url: string, fatal: boolean','A failed base load leaves the old scene in place. A detail failure keeps the fallback. Can fire per failed tile.','Test error')
 event('sceneChanged','previous: string | null, id: string | null, requestId: number, mode?: Arrival["mode"], fallback?: Arrival["fallback"]','After the scene is committed and rendered, before panoLoad. Leaving a tour for a standalone image sets id to null.','Walk')
-event('viewChanged','Event (no detail)','Camera or viewport changed. Read getView for the latest display values. Can fire many times per second.','Pan')
+event('viewChanged','Event (no detail)','Camera, hover offset or viewport changed. Read getView for the base pose. Can fire many times per second.','Pan')
 event('cameraMove','lat: number, lng: number','The displayed view changed direction, in degrees. Fires after viewChanged.','Pan')
 event('fovChanged','fov: number','Vertical field of view changed, in degrees.','Zoom with wheel or pinch')
 event('dragRelease','pointerType: string, pause: number, speed: number','Direct mouse drag released. Pause is measured in milliseconds and speed in degrees per second.','Inertia → drag and release')
@@ -110,7 +111,7 @@ event('transitionCancel','requestId: number, type: TransitionType','An effect wa
 
 section('types','TypeScript types')
 for (const [name,signature] of types) {
-  const demo = name.startsWith('Gyro')?'gyroscope':name.startsWith('Auto')?'auto-rotate':
+  const demo = name==='MouseHoverOptions'?'mouse-hover':name.startsWith('Gyro')?'gyroscope':name.startsWith('Auto')?'auto-rotate':
     /Tween|Easing|Animation/.test(name)?'tweens':/Link|Tour|Arrival|Navigation|Transition|Scene/.test(name)?'navigation':'api'
   add(name,'Import this type from avansel.', 'Open example',signature,demo)
 }
