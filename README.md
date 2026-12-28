@@ -4,11 +4,17 @@
 
 The GitHub Pages site uses Jigsaw, Tailwind CSS, local variable fonts and the versioned Avansel ES module. The first visit follows the operating system theme. The header button stores a light or dark preference in the browser.
 
+## A walk through Poznań
+
+Open [Plac Wolności](https://avansel.com/t/dd1b0fed-297b-5253-b3b4-03cd2fad01ec?scene=01a2b9a8-9f6b-7595-b470-967050b0550a&lang=en) in the published tour. Select **Fontanna Wolności** on the walkway, then turn around to find the return arrow. The demo matches these shots with a 0.9 second walk. The more distant views use a 0.6 second dissolve. See [the runnable code](https://avansel.github.io/documentation/#navigation) or follow the Studio guide in [English](https://avansel.com/en/help) and [Russian](https://avansel.com/ru/help).
+
+Poznań photography © Roman Grinev. The examples use reduced web copies with faces blurred. The Viewer MIT license covers the software. Use your own images or obtain permission before reusing the photographs.
+
 ## Try the examples
 
 - [Auto-rotate](https://avansel.github.io/examples/auto-rotate/)
 - [Tween animations](https://avansel.github.io/examples/tweens/)
-- [Three-scene tour](https://avansel.github.io/examples/tour/)
+- [Four scenes in Poznań](https://avansel.github.io/examples/tour/) · [Walk-in comparison](https://avansel.github.io/examples/navigation/) · [Scene definitions](source/_assets/js/poznan.js)
 - [Interactive hotspots](https://avansel.github.io/examples/hotspots/)
 - [Selectable polygons](https://avansel.github.io/examples/polygons/)
 - [Single sphere](https://avansel.github.io/examples/sphere/)
@@ -28,6 +34,7 @@ npm run check
 npx playwright install chromium firefox webkit
 npm run test:tweens
 npm run test:auto-rotate
+npm run test:explore
 php -S 127.0.0.1:8000 -t build_production
 ```
 

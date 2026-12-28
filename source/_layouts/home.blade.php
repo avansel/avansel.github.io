@@ -1,7 +1,7 @@
 @extends('_layouts.base')
 @section('content')
 <section id="hero" class="hero stage" aria-label="Interactive panorama">
-    <div id="pano-home" class="pano" aria-label="Drag to explore the landscape"></div>
+    <div id="pano-home" class="pano" aria-label="Drag to explore Poznań, Poland"></div>
     <div class="hero-shade pointer-events-none absolute inset-0"></div>
     <div class="wrap hero-info pointer-events-none relative flex h-full flex-col justify-center pb-16 text-white">
         <a href="https://github.com/avansel/viewer/releases/tag/v0.7.0" class="release-label pointer-events-auto mb-5 inline-flex w-fit items-center gap-2.5 text-white hover:underline">
@@ -16,8 +16,8 @@
     </div>
     <div class="wrap hero-bar">
         <div id="views" class="flex items-center gap-2" role="group" aria-label="Choose a panorama">
-            @foreach (['bay'=>'Marina','canyon'=>'Canyon','park'=>'Park'] as $name=>$label)
-                <button type="button" aria-label="{{ $label }}" title="{{ $label }}" data-view="{{ $name }}" class="thumb" aria-pressed="{{ $name==='bay' ? 'true' : 'false' }}"><img src="/assets/previews/{{ $name }}.jpg" width="112" height="78" alt=""></button>
+            @foreach (['square'=>'Plac Wolności','fountain'=>'Fontanna Wolności','avenue'=>'Aleje Marcinkowskiego','market'=>'Stary Rynek'] as $name=>$label)
+                <button type="button" aria-label="{{ $label }}" title="{{ $label }}" data-view="{{ $name }}" class="thumb" aria-pressed="{{ $name==='square' ? 'true' : 'false' }}"><img src="/assets/previews/{{ $name }}.jpg" width="112" height="78" alt=""></button>
             @endforeach
         </div>
         <div class="drag-hint pointer-events-none flex items-center gap-2 text-sm font-semibold text-white">
@@ -48,7 +48,7 @@
     'https://avansel.github.io/assets/build/avansel-0.7.0/avansel.js'
 
   new Avansel(document.querySelector('#pano'))
-    .sphere('/panorama.jpg')
+    .sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg')
     .start()
 &lt;/script&gt;</code></pre>
         </div>

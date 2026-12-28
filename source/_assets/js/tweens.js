@@ -1,7 +1,7 @@
 import { easings } from 'avansel'
 import { bindControls } from './controls'
 
-export function tweenDemo(viewer, park, canyon) {
+export function tweenDemo(viewer, market, avenue) {
   const panel = document.querySelector('.motion-panel')
   const fieldset = panel.querySelector('fieldset')
   const status = panel.querySelector('[role=status]')
@@ -18,8 +18,8 @@ export function tweenDemo(viewer, park, canyon) {
   select('easing').value = 'easeInOutCubic'
   if (reduce.matches) duration.value = '0'
 
-  const starts = {park:{lat:-12, lng:350, fov:82}, canyon:{lat:-8, lng:78, fov:82}}
-  const ends = {park:{lat:2, lng:12, fov:58}, canyon:{lat:6, lng:100, fov:58}}
+  const starts = {market:{lat:-12, lng:350, fov:82}, avenue:{lat:-8, lng:78, fov:82}}
+  const ends = {market:{lat:2, lng:12, fov:58}, avenue:{lat:6, lng:100, fov:58}}
   const home = () => starts[viewer.getSceneId()]
   const finish = () => ends[viewer.getSceneId()]
   bindControls(viewer, starts)
@@ -133,7 +133,7 @@ export function tweenDemo(viewer, park, canyon) {
     cancel()
     fieldset.disabled = true
     sync('Loading panorama…')
-    viewer.goToScene(viewer.getSceneId() === 'park' ? 'canyon' : 'park')
+    viewer.goToScene(viewer.getSceneId() === 'market' ? 'avenue' : 'market')
   }
   reduce.addEventListener('change', () => {
     if (!reduce.matches) return
@@ -158,5 +158,5 @@ export function tweenDemo(viewer, park, canyon) {
     fieldset.disabled = false
     reset()
   })
-  viewer.setScenes([{...park,view:starts.park}, {...canyon,view:starts.canyon}])
+  viewer.setScenes([{...market,view:starts.market}, {...avenue,view:starts.avenue}])
 }

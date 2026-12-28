@@ -38,8 +38,8 @@
             <button type="button" data-switch disabled>Next scene</button>
         </div>
         <div class="walk-timing">
-            <label>Duration <output data-time>1.2 s</output>
-                <input type="range" aria-label="Duration" name="duration" min="0" max="3" step="0.1" value="1.2">
+            <label>Duration <output data-time>0.9 s</output>
+                <input type="range" aria-label="Duration" name="duration" min="0" max="3" step="0.1" value="0.9">
             </label>
             <label data-walk>Speed <output data-rate>1.00×</output>
                 <input type="range" aria-label="Speed" name="speed" min="0" max="2" step="0.05" value="1">
@@ -54,10 +54,10 @@
             </label>
             <div class="explore-options">
                 <label>Curve<select name="easing"><option value="">Steady walk</option></select></label>
-                <label>Outgoing <output data-zoom>1.15×</output>
+                <label>Outgoing <output data-zoom>1.11×</output>
                     <input type="range" aria-label="Outgoing zoom" name="zoom" min="1" max="2" step="0.01" value="1.25">
                 </label>
-                <label data-walk>Incoming <output data-incoming>0.87×</output>
+                <label data-walk>Incoming <output data-incoming>0.90×</output>
                     <input type="range" aria-label="Incoming zoom" name="incomingZoom" min="0.5" max="1" step="0.01" value="0.9">
                 </label>
             </div>

@@ -177,9 +177,9 @@ for (const engine of [chromium, firefox, webkit]) {
     await click('play')
     await click('scene')
     await ready(page)
-    const canyon = await read(page)
-    assert.equal(canyon.view,'Yaw 78° · Pitch -8° · FOV 82°')
-    assert.equal(canyon.speed,'0.00°/s')
+    const avenue = await read(page)
+    assert.equal(avenue.view,'Yaw 78° · Pitch -8° · FOV 82°')
+    assert.equal(avenue.speed,'0.00°/s')
     assert.equal(await page.locator('.avansel-hotspot').count(),1)
     log('drag, wheel, keyboard interruption and scene replacement passed')
 
