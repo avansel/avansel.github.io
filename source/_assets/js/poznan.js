@@ -1,7 +1,7 @@
 // Longitudes and latitudes are camera angles in each JPEG, in degrees.
 // The two example north references align the axis of the wooden walkway.
 const sphere = (id, lat, lng, fov) => ({
-  id, type:'sphere', source:'/assets/images/poznan/'+id+'.jpg', view:{lat,lng,fov}
+  id, type:'sphere', options:{minFov:12}, source:'/assets/images/poznan/'+id+'.jpg', view:{lat,lng,fov}
 })
 export const avenue = sphere('avenue', 5, 273.5, 71)
 export const square = {...sphere('square', 6, 174, 70), northLng:83.1}

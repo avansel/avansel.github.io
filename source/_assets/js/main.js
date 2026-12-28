@@ -116,7 +116,7 @@ mount('pano-home', viewer => {
 
 mount('pano-sphere', viewer => {
   if (viewer.container.closest('.stage')) bindControls(viewer, {default:avenue.view})
-  viewer.setView(avenue.view).sphere(avenue.source)
+  viewer.setView(avenue.view).sphere(avenue.source,avenue.options)
 })
 mount('pano-multires', viewer => {
   const view = {lat:9,lng:28,fov:61}
