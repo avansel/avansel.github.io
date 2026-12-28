@@ -57,7 +57,8 @@ jobs:
           cmp build_production/assets/build/avansel-0.4.0/avansel.js node_modules/avansel-040/build/avansel.js
           cmp build_production/assets/build/avansel-0.5.0/avansel.js node_modules/avansel-050/build/avansel.js
           cmp build_production/assets/build/avansel-0.6.0/avansel.js node_modules/avansel-060/build/avansel.js
-          cmp build_production/assets/build/avansel-0.7.0/avansel.js node_modules/avansel/build/avansel.js
+          cmp build_production/assets/build/avansel-0.7.0/avansel.js node_modules/avansel-070/build/avansel.js
+          cmp build_production/assets/build/avansel-0.8.0/avansel.js node_modules/avansel/build/avansel.js
           test -s build_production/examples/auto-rotate/index.html
           grep -q 'id="auto-rotate"' build_production/documentation/index.html
           test -s build_production/examples/tweens/index.html
