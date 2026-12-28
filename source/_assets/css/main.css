@@ -411,3 +411,14 @@ body {font-weight:500}
   .hero-bar {gap:5px}
   #scene-title {font-size:12px;min-width:0;white-space:normal}
 }
+
+.hover-panel {width:min(560px,calc(100% - 24px));padding-top:14px}
+.hover-panel .rotation-head {margin-bottom:14px}
+.hover-panel button[data-hover] {white-space:nowrap;background:#ffffff13}
+.hover-panel button[data-hover][aria-pressed=true] {background:var(--mint);color:#09233a}
+.hover-options {display:grid;grid-template-columns:1fr 1fr;gap:24px}
+@media(max-width:480px) {
+  .hover-panel .rotation-head {font-size:12px}
+  .hover-options {gap:12px}
+  .hover-options .rotation-speed {font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between}
+}

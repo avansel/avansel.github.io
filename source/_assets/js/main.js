@@ -101,7 +101,37 @@ mount('pano-navigation', viewer => navigationDemo(viewer))
 mount('pano-auto-rotate', viewer => rotationDemo(viewer, market, fountain))
 mount('pano-tweens', viewer => tweenDemo(viewer, market, avenue))
 
+mount('pano-hover', viewer => {
+  const panel = document.querySelector('.hover-panel')
+  const toggle = panel.querySelector('[data-hover]')
+  const angle = panel.querySelector('[name=angle]')
+  const ease = panel.querySelector('[name=smoothing]')
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)')
+  const mouse = matchMedia('(any-hover: hover)')
+  let enabled = true
+  function update() {
+    const active = enabled && !reduced.matches
+    toggle.setAttribute('aria-pressed',String(active))
+    toggle.disabled = reduced.matches
+    angle.disabled = ease.disabled = !active
+    panel.querySelector('[data-angle]').textContent = angle.value+'°'
+    panel.querySelector('[data-ease]').textContent = ease.value+' s'
+    panel.querySelector('[data-hover-hint]').textContent = reduced.matches ?
+      'Hover is paused by your reduced motion preference.' : !mouse.matches ?
+      'Drag to look around. To try hover, connect a mouse.' : enabled ?
+      'Move your mouse without clicking. Drag to look around.' : 'Hover is off. Drag to explore.'
+    viewer.setMouseHover({enabled:active,maxAngle:angle.valueAsNumber,smoothing:ease.valueAsNumber})
+  }
+  toggle.onclick = () => { enabled = !enabled; update() }
+  angle.oninput = ease.oninput = update
+  reduced.addEventListener('change',update)
+  mouse.addEventListener('change',update)
+  update()
+  tour(viewer, [avenue])
+})
+
 mount('pano-home', viewer => {
+  viewer.setMouseHover(true)
   const small = viewer.container.clientWidth < 690
   const buttons = document.querySelectorAll('[data-view]')
   buttons.forEach(button => button.addEventListener('click',()=>viewer.goToScene(button.dataset.view)))

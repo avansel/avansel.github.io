@@ -12,6 +12,7 @@ Poznań photography © Roman Grinev. The examples use reduced web copies with fa
 
 ## Try the examples
 
+- [Mouse hover](https://avansel.github.io/examples/mouse-hover/)
 - [Auto-rotate](https://avansel.github.io/examples/auto-rotate/)
 - [Tween animations](https://avansel.github.io/examples/tweens/)
 - [Four scenes in Poznań](https://avansel.github.io/examples/tour/) · [Walk-in comparison](https://avansel.github.io/examples/navigation/) · [Scene definitions](source/_assets/js/poznan.js)
