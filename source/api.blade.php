@@ -1,6 +1,6 @@
 ---
 extends: _layouts.base
-title: API reference · Avansel Viewer 0.8.0
+title: API reference · Avansel Viewer 0.9.0
 description: Search Avansel Viewer methods, types, options, and canvas events. Try them in the interactive API playground.
 ---
 @section('content')
