@@ -148,6 +148,27 @@ mount('pano-sphere', viewer => {
   if (viewer.container.closest('.stage')) bindControls(viewer, {default:avenue.view})
   viewer.setView(avenue.view).sphere(avenue.source,avenue.options)
 })
+mount('pano-partial', viewer => {
+  const draw = async () => {
+    const photo = new Image()
+    photo.crossOrigin = 'anonymous'
+    photo.src = square.source
+    await photo.decode()
+    const crop = document.createElement('canvas')
+    crop.width = photo.width / 2
+    crop.height = photo.height / 2
+    crop.getContext('2d').drawImage(photo, -photo.width / 4, -photo.height / 4)
+    viewer.setView({ lat: 0, lng: 180, fov: 60 })
+      .sphere(crop.toDataURL('image/jpeg', 0.95), {
+        coverage: {projection: 'sphere', hfov: 180, center: 180, top: 45, bottom: -45},
+        minFov: 12
+      })
+  }
+  draw().catch(() => {
+    document.querySelector('#pano-partial .viewer-notice').textContent = 'Could not read the sample photograph. Reload to try again.'
+  })
+})
+
 mount('pano-multires', viewer => {
   const view = {lat:9,lng:28,fov:61}
   if (viewer.container.closest('.stage')) bindControls(viewer, {default:view})

@@ -19,6 +19,7 @@ Poznań photography © Roman Grinev. The examples use reduced web copies with fa
 - [Interactive hotspots](https://avansel.github.io/examples/hotspots/)
 - [Selectable polygons](https://avansel.github.io/examples/polygons/)
 - [Single sphere](https://avansel.github.io/examples/sphere/)
+- [Partial panorama](https://avansel.github.io/examples/partial/)
 - [Five-level image](https://avansel.github.io/examples/multires-1/)
 - [16-level calibration cube](https://avansel.github.io/examples/multires-2/)
 
