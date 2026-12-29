@@ -41,8 +41,8 @@ add('start','Begin continuous rendering. Calling again is safe. Resumes a suspen
 add('stop','Pause the loop and sensor input. Cancels gestures, inertia, transitions and tweens. Pending images can still finish loading.','Stop')
 add('render','Draw one frame using current state. Does not advance time or start a loop. Ignored after teardown.','Render once')
 add('destroy','Terminal and idempotent. Stops rendering, disposes textures and listeners, removes the canvas and overlays. To display another image create a new instance.','Destroy → Rebuild')
-add('sphere','Load a nonempty image URL. Use a 2:1 equirectangular JPEG with CORS. Alignment defaults to legacy. Center shifts the texture by 90°. Finite yawOffset adds degrees of texture rotation, default 0. A standalone load retains the view subject to zoom limits. For a fixed zoom limit, pass minFov in degrees (0.0055 to 130). Omit it for an automatic limit based on the image and canvas widths. A non-finite or out-of-range minFov throws before loading.','Sphere')
-add('multires','Use 1–16 increasing square face sizes in pixels. Sizes and tile sizes are positive safe integers. The first fallback (otherwise level 0) must fit 8×8 tiles per face. A string repeats one URL. A factory returns a URL resolver called with f, b, l, r, u or d and zero-based level, column and row. Pass minFov in degrees (0.0055 to 130) to set a fixed zoom limit. The automatic limit depends on canvas height and the largest face. Invalid levels or limits throw.','Tiles')
+add('sphere','Load a nonempty image URL. Use a full 2:1 JPEG or specify coverage for partial spheres and cylinders. With coverage, use its center instead of center alignment or a nonzero yawOffset. Enable CORS on cross-origin images. Alignment defaults to legacy. Center shifts the texture by 90°. Finite yawOffset adds degrees of texture rotation, default 0. A standalone load retains the view subject to zoom limits. For a fixed zoom limit, pass minFov in degrees (0.0055 to 130). Omit it for an automatic limit based on the image and canvas widths. A non-finite or out-of-range minFov throws before loading.','Sphere')
+add('multires','Use 1–16 increasing square face sizes in pixels for cubes. With coverage, provide size (width), height and tileSize for a single rectangular grid on face f. Its first level is limited to 16 tiles, each later level to 4096. Sizes and tile sizes are positive safe integers. The first fallback (otherwise level 0) must fit 8×8 tiles per face. A string repeats one URL. A factory returns a URL resolver called with f, b, l, r, u or d and zero-based level, column and row. Pass minFov in degrees (0.0055 to 130) to set a fixed zoom limit. The automatic limit depends on canvas height and the largest face. Invalid levels or limits throw.','Tiles')
 add('retry','Repeat the latest request, including its captured arrival, with a new request ID. Throws before a request exists. Test error intentionally supplies invalid image data. Use Reload tour to recover.','Test error → Retry')
 
 section('camera','Camera and interaction')
@@ -111,7 +111,7 @@ event('transitionCancel','requestId: number, type: TransitionType','An effect wa
 
 section('types','TypeScript types')
 for (const [name,signature] of types) {
-  const demo = name==='MouseHoverOptions'?'mouse-hover':name.startsWith('Gyro')?'gyroscope':name.startsWith('Auto')?'auto-rotate':
+  const demo = name==='Coverage'?'partial':name==='MouseHoverOptions'?'mouse-hover':name.startsWith('Gyro')?'gyroscope':name.startsWith('Auto')?'auto-rotate':
     /Tween|Easing|Animation/.test(name)?'tweens':/Link|Tour|Arrival|Navigation|Transition|Scene/.test(name)?'navigation':'api'
   add(name,'Import this type from avansel.', 'Open example',signature,demo)
 }
