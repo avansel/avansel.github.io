@@ -76,6 +76,7 @@ This program takes the central half of the original in each direction. For a JPE
 
 ```html
 <!doctype html>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Partial panorama in Poznań</title>
 <div id="pano" style="height: 80vh"></div>
