@@ -10,6 +10,12 @@ Open [Plac Wolności](https://avansel.com/t/dd1b0fed-297b-5253-b3b4-03cd2fad01ec
 
 Poznań photography © Roman Grinev. The examples use reduced web copies with faces blurred. The Viewer MIT license covers the software. Use your own images or obtain permission before reusing the photographs.
 
+## Guided tours
+
+[Walk with a guide](https://avansel.github.io/examples/guided-tour/) · [Continuous playback](https://avansel.github.io/examples/continuous/) · [Custom controls](https://avansel.github.io/examples/custom-controls/)
+
+Use the [three copyable programs](https://avansel.github.io/documentation/#guided-tours) or see the [example implementation](source/_assets/js/guided.js). The demos combine the existing city panoramas, fountain audio and aurora clips. The media test covers the three routes, including manual waits, subtitles, automatic playback and page controls.
+
 ## Multimedia
 
 [Guide and six programs](https://avansel.github.io/documentation/#media) · [Example controls](source/_assets/js/media.js)

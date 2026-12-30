@@ -8,6 +8,7 @@ import { gyroDemo, navigationDemo } from './explore'
 import { rotationDemo } from './auto-rotate'
 import { tweenDemo } from './tweens'
 import { mediaDemo } from './media'
+import { guidedDemo } from './guided'
 
 function mount(id, setup) {
   const host = document.getElementById(id)
@@ -56,6 +57,10 @@ function mount(id, setup) {
   if ('IntersectionObserver' in window && !host.closest('.fullscreen-example')) {
     new IntersectionObserver(([entry])=>entry.isIntersecting ? viewer.start() : viewer.stop()).observe(host)
   }
+}
+
+for (const demo of ['guided-tour','continuous','custom-controls']) {
+  mount('pano-' + demo, viewer => guidedDemo(viewer, demo))
 }
 
 const mediaPanel = document.querySelector('[data-media-demo]')

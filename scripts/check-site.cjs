@@ -20,7 +20,7 @@ for (const page of pages) {
     count++
   }
 }
-for (const name of ['video360','large-photo','audio','photo','video','media-inserts','mouse-hover','gyroscope','navigation','api','auto-rotate','tweens','hotspots','polygons','tour','sphere','partial','multires-1','multires-2']) {
+for (const name of ['guided-tour','continuous','custom-controls','video360','large-photo','audio','photo','video','media-inserts','mouse-hover','gyroscope','navigation','api','auto-rotate','tweens','hotspots','polygons','tour','sphere','partial','multires-1','multires-2']) {
   const page = 'examples/'+name+'/index.html'
   assert(pages.includes(page), 'Missing example '+name)
   const html = fs.readFileSync(path.join(root, page), 'utf8')
