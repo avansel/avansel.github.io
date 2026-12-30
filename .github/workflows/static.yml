@@ -72,7 +72,9 @@ jobs:
           cmp build_production/assets/build/avansel-0.10.0/avansel.js node_modules/avansel-0100/build/avansel.js
           cmp build_production/assets/build/avansel-0.10.1/avansel.js node_modules/avansel-0101/build/avansel.js
           cmp build_production/assets/build/avansel-0.11.0/avansel.js node_modules/avansel-0110/build/avansel.js
-          cmp build_production/assets/build/avansel-0.12.0/avansel.js node_modules/avansel/build/avansel.js
+          cmp build_production/assets/build/avansel-0.12.0/avansel.js node_modules/avansel-0120/build/avansel.js
+          cmp build_production/assets/build/avansel-0.13.0/avansel.js node_modules/avansel/build/avansel.js
+          grep -q 'id="guided-tours"' build_production/documentation/index.html
           grep -q 'id="media"' build_production/documentation/index.html
           test -s build_production/examples/partial/index.html
           grep -q 'id="partial"' build_production/documentation/index.html

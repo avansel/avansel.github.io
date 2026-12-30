@@ -41,7 +41,15 @@
         @include('_partials.explore')
     @elseif (in_array($page->demo, ['video360','large-photo','audio','photo','video','media-inserts']))
         @include('_partials.media')
-    @elseif ($page->demo !== 'grid')
+    @elseif ($page->demo === 'custom-controls')
+        <div class="walk-controls" role="group" aria-label="Walk through Poznań">
+            <output aria-live="polite">Loading…</output>
+            <progress value="0" max="1" aria-label="Tour progress"></progress>
+            <button type="button" data-walk="back" disabled>Back</button>
+            <button type="button" data-walk="play" disabled>Play</button>
+            <button type="button" data-walk="next" disabled>Next</button>
+        </div>
+    @elseif (!in_array($page->demo, ['grid','guided-tour','continuous']))
         <div class="example-bottom">
             @if ($page->demo === 'tour')
                 <div class="scene-control" role="group" aria-label="Tour scenes">

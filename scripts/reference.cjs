@@ -66,6 +66,13 @@ for (const [name,what] of [['Hotspot','a labeled button at a finite direction'],
   add('remove'+name,'Remove by ID and cancel animations attached to the element. Unknown IDs are ignored.','Add → Remove')
 }
 
+section('guided','Guided playback')
+add('setRoute','Load an ordered plan with unique step IDs. Give every stop a scene with a timeline. The first stop opens paused. Default policy is manual. An individual step can override it.','Play → Next step',undefined,'guided-tour')
+add('route','Current route controller or null. Read snapshot for available actions. Use play, pause, replay, next, previous or goTo. Seek within a scene or across the route. Replacing scenes removes the route.','Play → Next → Back',undefined,'custom-controls')
+add('mountControls','Add a keyboard-accessible toolbar to an existing route. Auto-hide defaults to three seconds during playback. Set autoHide to zero to keep it visible. Call destroy to remove it.','Play → Chapters',undefined,'guided-tour')
+add('timeline','Clock for the committed scene, or null. Read it again on sceneChanged. Control synchronized media through this clock. Times and duration are seconds.','Play → seek across the cut',undefined,'continuous')
+add('captions','Subtitles start enabled. Set the preferred language or pass null for the scene default. Toggling subtitles keeps titles, labels and narration available.','Play → CC',undefined,'guided-tour')
+
 section('multimedia','Photos, video and sound')
 add('media','Playback for the current video, including a paused or finished clip. Null for a still. Read it again after sceneChanged. Handle rejected play and replay promises.','Play → drag the seek bar',undefined,'video')
 add('insertMedia','Separate playback handle for the open video insert. Null when there is no inserted video. Closing the insert disposes the handle.','Place screen → Play',undefined,'media-inserts')
@@ -128,9 +135,23 @@ add('mediaEnded','A non-looping video or audio track reached its end. Navigation
 add('mediaBlocked','A browser policy, locked mixer or inactive narration language blocked playback. Request a gesture or select the language.','Play guide','MediaEventDetail','audio')
 add('mediaError','A committed source, insert or audio track failed. Initial scene failures use panoError. Inspect detail.error.','Open video','MediaEventDetail','media-inserts')
 
+add('timelineChange','The scene clock entered a new state. Check for buffering, suspension and completion as well as pause and play.','Play → Pause','TimelineSnapshot','guided-tour')
+add('timelineTime','The position changed during playback or a seek. Read currentTime in seconds.','Drag the seek bar','TimelineSnapshot','continuous')
+add('timelineCues','The set of active cue IDs changed. Use the IDs to update host markers after a seek.','Seek into the title','TimelineSnapshot','continuous')
+add('timelineEnded','The scene clock reached its duration. An automatic route manages the next stop itself.','Wait for the second scene','TimelineSnapshot','continuous')
+add('timelineError','Inspect the scene, role, optional source ID and error when synchronized playback fails.','Play with media blocked','TimelineError','guided-tour')
+add('guideChange','Camera mode or return state changed. Check reason, mode and returning.','Drag → Return to guide','GuideChange','guided-tour')
+add('guideInterrupted','The guided camera yielded control. The clock and narration can keep running.','Play → drag','GuideChange','guided-tour')
+add('captionChange','The active subtitle settings changed. Read enabled, language and the available languages.','Toggle CC','{ enabled: boolean, language: string | null, languages: readonly string[] }','guided-tour')
+add('textChange','Visible cues changed with time, camera movement or subtitle preferences.','Play → turn away from the label','{ sceneId: string, cues: readonly TextCue[] }','guided-tour')
+add('audioChange','Master mute or volume changed. Use this to update an external sound control.','Mute → change volume','{ muted: boolean, volume: number }','guided-tour')
+add('routeChange','A route action, step or state changed. Read waiting, canNext and canPrevious to update navigation.','Next → Back','RouteSnapshot','custom-controls')
+add('routeTime','The position in the current step or the full route changed. Use globalTime and globalDuration for overall progress.','Play → watch progress','RouteSnapshot','custom-controls')
+
 section('types','TypeScript types')
 for (const [name,signature] of types) {
   const demo = name==='Coverage'?'partial':name==='MouseHoverOptions'?'mouse-hover':name.startsWith('Gyro')?'gyroscope':name.startsWith('Auto')?'auto-rotate':
+    /Route|Bookmark|AdvancePolicy/.test(name)?'custom-controls':/Timeline|CameraKeyframe|CameraTrack|CameraMode|Guide|TextCue|Caption|ControlsOptions|PlaybackControls/.test(name)?'guided-tour':name==='Crop'?'continuous':
     /Audio|TrackSpec/.test(name)?'audio':/Insert/.test(name)?'media-inserts':name==='VideoSphere'?'video360':
     /FlatLevel|TiledImage/.test(name)?'large-photo':/Flat|Framing/.test(name)?'photo':
     /Video|Playback|Media|ViewerCanvas/.test(name)?'video':

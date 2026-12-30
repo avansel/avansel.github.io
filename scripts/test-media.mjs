@@ -22,6 +22,7 @@ try {
     try {
       console.log(engine.name(),browser.version(),origin)
       await check(browser)
+      await checkGuided(browser)
     } finally { await browser.close() }
   }
 } finally {
@@ -138,5 +139,84 @@ async function check(browser) {
       throw error
     }
   }
+  await page.close()
+}
+
+async function checkGuided(browser) {
+  const page = await browser.newPage({viewport:{width:1120,height:760},reducedMotion:'no-preference'})
+  page.setDefaultTimeout(20000)
+  const errors = []
+  page.on('pageerror',e=>errors.push(e.message))
+  page.on('response',r=>{if(r.status()>=400) errors.push(r.status()+' '+r.url().slice(0,110))})
+  await page.addInitScript(()=>{
+    window.failures = []
+    for (const name of ['timelineError','panoError','mediaError','mediaBlocked'])
+      document.addEventListener(name,e=>window.failures.push([name,e.detail.error?.message]),true)
+    document.addEventListener('routeChange',e=>{window.stopState=e.detail},true)
+  })
+  const find = selector => page.locator(selector)
+  const open = async slug => {
+    await page.goto(origin+'/examples/'+slug+'/')
+    await page.waitForFunction(()=>window.stopState?.state==='paused')
+    await find('.viewer-notice').waitFor({state:'hidden'})
+    assert.equal(await find('.viewer-host canvas').count(),1)
+  }
+  const seek = time => find('#seek').evaluate((el,t)=>{
+    el.value = t
+    el.dispatchEvent(new Event('input',{bubbles:true}))
+  },time)
+  const passed = async name => {
+    assert.deepEqual(await page.evaluate(()=>window.failures),[])
+    assert.deepEqual(errors,[])
+    console.log(name,'passed')
+  }
+  await open('guided-tour')
+  assert.equal(await find('#policy').inputValue(),'manual')
+  await find('#play').click()
+  await find('.avansel-caption').first().waitFor()
+  await find('#play').click()
+  await seek(3.5)
+  assert.match(await find('.avansel-caption').textContent(),/quieter/)
+  await find('#cc').click()
+  await find('.avansel-caption').waitFor({state:'detached'})
+  await find('#cc').click()
+  await find('#guide').click()
+  assert.equal(await find('#guide').getAttribute('title'),'Return to guide')
+  await find('#guide').click()
+  await seek(10.6)
+  await find('#play').click()
+  await page.waitForFunction(()=>window.stopState.waiting)
+  await find('#next').click()
+  await page.waitForFunction(()=>window.stopState.index===1 && window.stopState.state==='playing')
+  await passed('guided-tour')
+
+  await open('continuous')
+  assert.equal(await find('#policy').inputValue(),'auto')
+  assert.equal(await find('#seek').getAttribute('max'),'15')
+  await find('#play').click()
+  await find('.avansel-title').waitFor()
+  await page.waitForFunction(()=>window.stopState.index===1 && window.stopState.state==='playing')
+  await seek(14.5)
+  await page.waitForFunction(()=>window.stopState.state==='finished')
+  await seek(2)
+  await page.waitForFunction(()=>window.stopState.index===0 && window.stopState.state==='paused')
+  await passed('continuous')
+
+  await page.setViewportSize({width:320,height:600})
+  await open('custom-controls')
+  assert.equal(await find('.avansel-controls').count(),0)
+  const button = name=>find('[data-walk="'+name+'"]')
+  assert.ok(await button('back').isDisabled())
+  await button('play').click()
+  await page.waitForFunction(()=>document.querySelector('progress').value>0)
+  await button('play').click()
+  await page.waitForFunction(()=>window.stopState.state==='paused')
+  await button('next').click()
+  await page.waitForFunction(()=>window.stopState.index===1 && window.stopState.state==='playing')
+  assert.ok(await button('next').isDisabled())
+  await page.setViewportSize({width:760,height:360})
+  await button('back').click()
+  await page.waitForFunction(()=>window.stopState.index===0 && window.stopState.state==='playing')
+  await passed('custom-controls')
   await page.close()
 }
