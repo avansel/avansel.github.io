@@ -10,6 +10,7 @@
     <p class="muted mt-10 text-sm">Poznań photographs © <a class="underline" href="https://avansel.com/@grinev">Roman Grinev</a>.
       <a class="underline" href="https://avansel.com/t/dd1b0fed-297b-5253-b3b4-03cd2fad01ec?lang=en">Explore the original tour</a> or
       <a class="underline" href="https://avansel.com/en/help/walk">make a walk in Studio</a>.
+      The northern lights are a computer animation. The mixer uses synthetic narration and fountain sounds.
     </p>
   @elseif ($page->collectionPage === 'partners')
     <div class="grid gap-5 md:grid-cols-2">

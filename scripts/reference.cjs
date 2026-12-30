@@ -66,6 +66,17 @@ for (const [name,what] of [['Hotspot','a labeled button at a finite direction'],
   add('remove'+name,'Remove by ID and cancel animations attached to the element. Unknown IDs are ignored.','Add → Remove')
 }
 
+section('multimedia','Photos, video and sound')
+add('media','Playback for the current video, including a paused or finished clip. Null for a still. Read it again after sceneChanged. Handle rejected play and replay promises.','Play → drag the seek bar',undefined,'video')
+add('insertMedia','Separate playback handle for the open video insert. Null when there is no inserted video. Closing the insert disposes the handle.','Place screen → Play',undefined,'media-inserts')
+add('openMedia','Show one image or video after a scene loads. An overlay captures focus and pauses the scene video. A world screen stays at the chosen angles. Width and optional height are in degrees, greater than 0 and less than 180.','Open video or Place screen',undefined,'media-inserts')
+add('closeMedia','Dismiss the insert. Closing an overlay restores focus and view and resumes a previously playing scene video.','Open video → Close',undefined,'media-inserts')
+add('audio','One mixer per viewer. Unlock from a gesture, add tracks with unique IDs, then start playback. Master volume and mute also affect native video audio. Scene tracks end on successful navigation.','Play fountain → Play guide',undefined,'audio')
+add('getFraming','Read the active flat fit, x and y alignment, zoom and maximum zoom. Returns null on a panorama.','Zoom in',undefined,'large-photo')
+add('setFraming','Set fit, alignment from 0 to 1 or zoom from 1 up to the scene limit. Interrupts motion. Requires a flat image or video.','Zoom in or out',undefined,'photo')
+add('resetFraming','Restore the initial fit and alignment at 1×. Requires a flat scene.','Zoom in → Reset',undefined,'large-photo')
+add('animateFraming','Move and zoom a flat scene over time. Duration and delay are seconds. Defaults to easeInOutSine. Dragging or zooming interrupts the motion. The video clock is independent.','Play → Pan across',undefined,'video')
+
 section('sensors','Device orientation')
 add('getGyroscopeState','Inspect capability without prompting. Unsupported includes insecure contexts and detected policy restrictions. Only a valid reading makes a session active.','Gyro state')
 add('enableGyroscope','Call from a user gesture. Returns a promise resolving to the session state after consent and a valid sample, refusal, suspension, cancellation or timeout. Direct tracking by default (smoothing 0). A positive smoothing time in seconds reduces jitter but adds lag. The previous filter used 0.085 s. Timeout defaults to 3 s. Invalid options throw synchronously.','Enable gyro')
@@ -109,9 +120,20 @@ event('transitionStart','requestId: number, type: TransitionType','An effect act
 event('transitionEnd','requestId: number, type: TransitionType','Effect finished and overlays are actionable.','Walk')
 event('transitionCancel','requestId: number, type: TransitionType','An effect was interrupted. The committed scene remains visible.','Walk → drag during the effect')
 
+add('framingChanged','Read event.detail for the current flat crop, zoom and limits. Can fire each frame.','Pan across','FramingState','photo')
+add('insertChanged','A media insert is opening, ready or closed. Includes placement, scene ID and source.','Photo → Close','InsertEventDetail','media-inserts')
+add('mediaReady','An image, poster or decoded frame is ready. A single clip can report both poster and video readiness.','Play','MediaEventDetail','video360')
+add('mediaChange','Read detail.event for playback, buffering, metadata, seeking, volume, loop and time changes. Use role to distinguish scene, insert and track.','Play → Pause','MediaEventDetail','video')
+add('mediaEnded','A non-looping video or audio track reached its end. Navigation is up to the host.','Play to the end','MediaEventDetail','video')
+add('mediaBlocked','A browser policy, locked mixer or inactive narration language blocked playback. Request a gesture or select the language.','Play guide','MediaEventDetail','audio')
+add('mediaError','A committed source, insert or audio track failed. Initial scene failures use panoError. Inspect detail.error.','Open video','MediaEventDetail','media-inserts')
+
 section('types','TypeScript types')
 for (const [name,signature] of types) {
   const demo = name==='Coverage'?'partial':name==='MouseHoverOptions'?'mouse-hover':name.startsWith('Gyro')?'gyroscope':name.startsWith('Auto')?'auto-rotate':
+    /Audio|TrackSpec/.test(name)?'audio':/Insert/.test(name)?'media-inserts':name==='VideoSphere'?'video360':
+    /FlatLevel|TiledImage/.test(name)?'large-photo':/Flat|Framing/.test(name)?'photo':
+    /Video|Playback|Media|ViewerCanvas/.test(name)?'video':
     /Tween|Easing|Animation/.test(name)?'tweens':/Link|Tour|Arrival|Navigation|Transition|Scene/.test(name)?'navigation':'api'
   add(name,'Import this type from avansel.', 'Open example',signature,demo)
 }

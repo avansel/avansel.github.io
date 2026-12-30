@@ -10,6 +10,12 @@ Open [Plac Wolności](https://avansel.com/t/dd1b0fed-297b-5253-b3b4-03cd2fad01ec
 
 Poznań photography © Roman Grinev. The examples use reduced web copies with faces blurred. The Viewer MIT license covers the software. Use your own images or obtain permission before reusing the photographs.
 
+## Multimedia
+
+[Guide and six programs](https://avansel.github.io/documentation/#media) · [Example controls](source/_assets/js/media.js)
+
+The flat and 360° WebM clips are silent views of the same procedural aurora. The tiled photo uses the web copy of Stary Rynek. The fountain ambience and English guide are synthetic audio made for the mixer demo. Press Play to start media. The demos use local files and require no recording permissions.
+
 ## Try the examples
 
 - [Mouse hover](https://avansel.github.io/examples/mouse-hover/)
@@ -37,6 +43,7 @@ npx playwright install chromium firefox webkit
 npm run test:tweens
 npm run test:auto-rotate
 npm run test:explore
+npm run test:media
 php -S 127.0.0.1:8000 -t build_production
 ```
 

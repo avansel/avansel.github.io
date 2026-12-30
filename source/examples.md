@@ -4,5 +4,5 @@ section: body
 collectionPage: examples
 title: "Examples · Avansel Viewer"
 heading: "Interactive examples"
-description: "Explore Poznań in 360°. Walk through the fountain, select its glass wings or inspect the tour in the API playground."
+description: "Look around a 360° video, pan across a photograph or mix narration with sound. Each example links to its code."
 ---

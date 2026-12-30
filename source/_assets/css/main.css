@@ -422,3 +422,39 @@ body {font-weight:500}
   .hover-options {gap:12px}
   .hover-options .rotation-speed {font-size:12px;display:flex;flex-wrap:wrap;justify-content:space-between}
 }
+
+/* Keep the scene interactive outside the compact media controls. */
+.media-panel {width:min(500px,calc(100% - 24px));padding:10px 14px 0}
+.media-panel fieldset {min-width:0}
+.media-row {display:flex;align-items:center;justify-content:center;gap:6px;font-weight:700;font-variant-numeric:tabular-nums}
+.media-row+.media-row {border-top:1px solid #ffffff26;padding-top:6px;margin-top:6px}
+.media-row span {min-width:40px;text-align:center;font-size:13px}
+.media-row input {flex:1;width:0;min-width:40px;height:32px;cursor:pointer}
+.media-row button {border:1px solid #ffffff26;min-width:42px}
+.media-row button:is(:first-child,[aria-pressed=true]) {background:var(--mint);color:#09233a;border-color:transparent}
+.media-row button:is(:first-child,[aria-pressed=true]):hover {background:#baf9e9}
+.media-row [data-play] {min-width:74px}
+.media-panel p {margin:9px 0 10px}
+.screen-placed .avansel-hotspot {visibility:hidden}
+.fullscreen-example .avansel-insert {font-weight:700;text-align:center}
+.fullscreen-example .avansel-insert button {border-radius:14px}
+.fullscreen-example .avansel-insert button:hover {background:#ffffff24}
+.fullscreen-example .avansel-insert-world {background:#091a2eea;color:white;border-radius:18px;left:50%;right:auto!important;bottom:max(16px,env(safe-area-inset-bottom))!important;transform:translateX(-50%);padding:5px;width:max-content}
+.fullscreen-example dialog.avansel-insert {margin:auto}
+.fullscreen-example dialog.avansel-insert::backdrop {background:#04112699;backdrop-filter:blur(6px)}
+@media(max-width:480px) {
+  .media-panel {padding:8px 8px 0;font-size:13px}
+  .media-row {gap:4px}
+  .media-row button {padding:0 8px;min-width:38px}
+  .media-row [data-play] {min-width:62px}
+  .media-row span {font-size:12px;min-width:36px}
+}
+@media(max-width:355px) {
+  .media-panel {font-size:12px}
+  .media-row button {padding:0 5px}
+}
+@media(max-height:430px) {
+  .media-panel {padding-top:4px;bottom:6px}
+  .media-row+.media-row {margin-top:3px;padding-top:3px}
+  .media-panel p {margin:4px 0}
+}

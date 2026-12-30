@@ -7,6 +7,7 @@ import { bindControls } from './controls'
 import { gyroDemo, navigationDemo } from './explore'
 import { rotationDemo } from './auto-rotate'
 import { tweenDemo } from './tweens'
+import { mediaDemo } from './media'
 
 function mount(id, setup) {
   const host = document.getElementById(id)
@@ -15,13 +16,13 @@ function mount(id, setup) {
   const notice = document.createElement('div')
   notice.className = 'viewer-notice'
   notice.setAttribute('role', 'status')
-  notice.textContent = 'Loading panorama…'
+  notice.textContent = 'Loading scene…'
   host.append(notice)
   let viewer
   try {
     viewer = new Avansel(host)
   } catch (error) {
-    notice.textContent = 'This panorama requires WebGL. Check hardware acceleration in your browser.'
+    notice.textContent = 'This scene requires WebGL. Check hardware acceleration in your browser.'
     return
   }
   const hide = () => { notice.hidden = true }
@@ -29,12 +30,12 @@ function mount(id, setup) {
   viewer.canvas.addEventListener('panoDetail', hide)
   viewer.canvas.addEventListener('panoError', ({detail}) => {
     notice.hidden = false
-    notice.textContent = detail.fatal ? 'Panorama could not load. ' : 'Some tiles could not load. '
+    notice.textContent = detail.fatal ? 'Scene could not load. ' : 'Some tiles could not load. '
     const retry = document.createElement('button')
     retry.type = 'button'
     retry.textContent = 'Retry'
     retry.onclick = () => {
-      notice.textContent = 'Loading panorama…'
+      notice.textContent = 'Loading scene…'
       viewer.retry()
     }
     notice.append(retry)
@@ -56,6 +57,9 @@ function mount(id, setup) {
     new IntersectionObserver(([entry])=>entry.isIntersecting ? viewer.start() : viewer.stop()).observe(host)
   }
 }
+
+const mediaPanel = document.querySelector('[data-media-demo]')
+if (mediaPanel) mount('pano-' + mediaPanel.dataset.mediaDemo, viewer => mediaDemo(viewer, mediaPanel))
 
 mount('pano-multires-16-levels', viewer => {
   const levels = Array.from({length:16}, (_,i) => ({ tileSize:512, size:512 * 2**i, fallback:i===0 }))

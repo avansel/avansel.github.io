@@ -39,6 +39,8 @@
         @include('_partials.auto-rotate')
     @elseif (in_array($page->demo, ['navigation','gyroscope']))
         @include('_partials.explore')
+    @elseif (in_array($page->demo, ['video360','large-photo','audio','photo','video','media-inserts']))
+        @include('_partials.media')
     @elseif ($page->demo !== 'grid')
         <div class="example-bottom">
             @if ($page->demo === 'tour')

@@ -1,6 +1,6 @@
 ---
 extends: _layouts.base
-title: API reference · Avansel Viewer 0.11.0
+title: API reference · Avansel Viewer 0.12.0
 description: Search Avansel Viewer methods, types, options, and canvas events. Try them in the interactive API playground.
 ---
 @section('content')
@@ -39,6 +39,8 @@ viewer.canvas.addEventListener('panoLoad', event =&gt; {
 // Call events.abort() on unmount</code></pre>
                 @elseif ($group->id === 'scenes')
                     <p>See <a href="/documentation/#navigation">arrival rules</a> and <a href="/documentation/#transitions">effect options</a>.</p>
+                @elseif ($group->id === 'multimedia')
+                    <p><a href="/documentation/#media">Set up photos, video, inserts and sound</a>. Check browser codec support and enable byte ranges on the media server.</p>
                 @elseif ($group->id === 'animation')
                     <p><a href="/documentation/#tweens">Timing, errors, lifecycle and accessible motion</a></p>
                 @elseif ($group->id === 'rotation')
@@ -63,7 +65,7 @@ viewer.canvas.addEventListener('panoLoad', event =&gt; {
           <tbody>
             <tr><td>Linux</td><td>Chromium, Firefox and WebKit browser suites with software WebGL. Includes simulated touch and sensor readings.</td></tr>
             <tr><td>Windows</td><td>Microsoft Edge browser suite, including scene replacement and simulated sensor input.</td></tr>
-            <tr><td>macOS</td><td>Google Chrome 159 browser suite. Playwright WebKit 26.0 and Chrome ran the documentation examples, including zoom, scene changes, animations and simulated sensor input.</td></tr>
+            <tr><td>macOS</td><td>Google Chrome 159 browser suite. Chrome and Playwright WebKit 26.0 ran the six multimedia examples with zoom, seeking, inserts and independent soundtracks.</td></tr>
             <tr><td>iOS, iPadOS, Android</td><td>Portrait and landscape layouts and touch tested with emulation. Physical motion, permission prompts, GPU limits, trackpad feel and live mobile browser performance remain unverified.</td></tr>
           </tbody>
         </table>
