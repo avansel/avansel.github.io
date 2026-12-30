@@ -46,6 +46,15 @@ jobs:
       - run: xvfb-run -a npm run test:explore
         env:
           LIBGL_ALWAYS_SOFTWARE: "1"
+      - name: Exercise photos, video, inserts and Web Audio
+        run: |
+          sudo apt-get install -y pulseaudio pulseaudio-utils
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=viewer
+          pactl set-default-sink viewer
+          xvfb-run -a npm run test:media
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
       - name: Verify modules and examples
         run: |
           test -s build_production/examples/multires-2/index.html
@@ -62,7 +71,9 @@ jobs:
           cmp build_production/assets/build/avansel-0.9.0/avansel.js node_modules/avansel-090/build/avansel.js
           cmp build_production/assets/build/avansel-0.10.0/avansel.js node_modules/avansel-0100/build/avansel.js
           cmp build_production/assets/build/avansel-0.10.1/avansel.js node_modules/avansel-0101/build/avansel.js
-          cmp build_production/assets/build/avansel-0.11.0/avansel.js node_modules/avansel/build/avansel.js
+          cmp build_production/assets/build/avansel-0.11.0/avansel.js node_modules/avansel-0110/build/avansel.js
+          cmp build_production/assets/build/avansel-0.12.0/avansel.js node_modules/avansel/build/avansel.js
+          grep -q 'id="media"' build_production/documentation/index.html
           test -s build_production/examples/partial/index.html
           grep -q 'id="partial"' build_production/documentation/index.html
           test -s build_production/examples/auto-rotate/index.html

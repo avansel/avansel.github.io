@@ -4,11 +4,11 @@
     <div id="pano-home" class="pano" aria-label="Drag to explore Poznań, Poland"></div>
     <div class="hero-shade pointer-events-none absolute inset-0"></div>
     <div class="wrap hero-info pointer-events-none relative flex h-full flex-col justify-center pb-16 text-white">
-        <a href="https://github.com/avansel/viewer/releases/tag/v0.11.0" class="release-label pointer-events-auto mb-5 inline-flex w-fit items-center gap-2.5 text-white hover:underline">
-            <span class="h-2 w-2 rounded-full bg-[#99f6de]"></span> Open source <span class="text-white/60">/</span> v0.11.0
+        <a href="https://github.com/avansel/viewer/releases/tag/v0.12.0" class="release-label pointer-events-auto mb-5 inline-flex w-fit items-center gap-2.5 text-white hover:underline">
+            <span class="h-2 w-2 rounded-full bg-[#99f6de]"></span> Open source <span class="text-white/60">/</span> v0.12.0
         </a>
         <h1 class="hero-title">Avansel Viewer</h1>
-        <p class="mt-5 max-w-[515px] text-pretty text-lg font-medium leading-relaxed text-white/95 md:text-[21px]">A JavaScript viewer for 360° panoramas and interactive virtual tours.</p>
+        <p class="mt-5 max-w-[515px] text-pretty text-lg font-medium leading-relaxed text-white/95 md:text-[21px]">Build interactive tours with photos, 360° panoramas, video and sound in one JavaScript viewer.</p>
         <div class="pointer-events-auto mt-8 flex w-fit gap-3">
             <a href="/documentation/" class="button primary">Get started <svg class="icon size-[18px]"><use href="#arrow"/></svg></a>
             <a href="/examples/" class="button border border-white/40 bg-white/10 text-white backdrop-blur-md hover:bg-white/25">View examples</a>
@@ -45,7 +45,7 @@
             <pre><code class="language-html">&lt;div id="pano" style="height: 420px"&gt;&lt;/div&gt;
 &lt;script type="module"&gt;
   import { Avansel } from
-    'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+    'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
 
   new Avansel(document.querySelector('#pano'))
     .sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg')

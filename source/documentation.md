@@ -1,13 +1,13 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.11.0 documentation"
-description: "Install the viewer, prepare tiled panoramas locally, control the camera and connect panoramic scenes."
+title: "Avansel Viewer 0.12.0 documentation"
+description: "Install the viewer, prepare tiled panoramas and combine photos, 360° video and sound in a tour."
 ---
 
 # Quick start <a id="start-here"></a>
 
-[Search the 0.11.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
+[Search the 0.12.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
 
 The examples follow a [four-scene walk in Poznań](/examples/tour/). Start with a single photograph, then [connect two views of the fountain](#navigation). To build the same walk in Studio, use the [English guide](https://avansel.com/en/help/walk) or [инструкцию на русском](https://avansel.com/ru/help/walk).
 
@@ -22,7 +22,7 @@ Save the following code as `index.html` and serve it over HTTP or HTTPS. In the 
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg', {minFov:12}).start()
@@ -34,10 +34,10 @@ Save the following code as `index.html` and serve it over HTTP or HTTPS. In the 
 
 ### npm <a id="npm"></a>
 
-Install the [0.11.0 release](https://github.com/avansel/viewer/releases/tag/v0.11.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.12.0 release](https://github.com/avansel/viewer/releases/tag/v0.12.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.11.0/avansel-0.11.0.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.12.0/avansel-0.12.0.tgz
 ```
 
 ```js
@@ -49,7 +49,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.11.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.12.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -81,7 +81,7 @@ This program takes the central half of the original in each direction. For a JPE
 <title>Partial panorama in Poznań</title>
 <div id="pano" style="height: 80vh"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const photo = new Image()
   photo.crossOrigin = 'anonymous'
@@ -122,7 +122,7 @@ Save this example as an HTML file and serve it over HTTP or HTTPS. Use the butto
 <button id="saved">Saved view</button>
 <output id="angle"></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const photo = 'https://avansel.github.io/assets/images/poznan/square.jpg'
   const view = {lat: 6, lng: 174, fov: 42}
@@ -175,7 +175,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.11.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.12.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -188,6 +188,269 @@ viewer.multires([
     : `/tiles/level-${face}-${x + 2*y}.jpg`
 })
 ```
+
+## Multimedia <a id="media"></a>
+
+Mix photographs, flat video, 360° video and panoramas in the same `setScenes` list. The host chooses when to call `goToScene(id)`. You can let people explore the last frame of a video or use the [mediaEnded event](/api/#mediaEnded) to reveal a Next button.
+
+Each program below is a complete page. Copy it into an HTML file and serve it over HTTP. The photos come from the Poznań examples. Both silent videos show the same animated sky. The audio example uses separate sound files.
+
+### Flat photographs <a id="photo"></a>
+
+[Open the photograph](/examples/photo/). Scroll or pinch to zoom towards a detail. Drag to move the enlarged picture. With Inertia, a quick release keeps the frame moving until it slows down or hits an edge. Hold still before releasing to stop. Classic uses smooth following. Both modes use the same settings as panoramas.
+
+`type:'image'` preserves the aspect ratio. The default `fit:'contain'` shows the whole image. Use `cover` to fill the stage. Align the image with `x` and `y` from 0 (left or top) to 1 (right or bottom). Both default to 0.5. Zoom stops at 1× on the way out. Larger sources allow a closer look, with a minimum automatic limit of 2×. Set `maxZoom` to choose the limit yourself, including 1 to lock it.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat photograph</title>
+<div id="stage" style="height:70vh"></div>
+<button id="pan" disabled>Pan across</button>
+<button id="reset" disabled>Reset</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
+  const viewer = new Avansel(document.getElementById('stage')).start()
+  const assets = 'https://avansel.github.io/assets/'
+  const pan = document.getElementById('pan')
+  const reset = document.getElementById('reset')
+  viewer.canvas.addEventListener('sceneChanged', () => {
+    pan.removeAttribute('disabled')
+    reset.removeAttribute('disabled')
+  })
+  viewer.setScenes([{
+    id:'square', type:'image', source:assets+'previews/square.jpg',
+    options:{fit:'cover'}
+  }])
+  pan.onclick = () => {
+    viewer.setFraming({x:0, zoom:1.6})
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+    viewer.animateFraming({x:1, zoom:2}, {duration:reduce ? 0 : 4})
+  }
+  reset.onclick = () => viewer.resetFraming()
+</script>
+</html>
+```
+
+[animateFraming](/api/#animateFraming) returns a handle with pause, resume and cancel. It uses the viewer render loop, so you can move across a paused video as well. Dragging, zooming, setting a new frame or changing scenes interrupts the move. Read `getFraming()` or listen for [framingChanged](/api/#framingChanged). On panoramic scenes use `getView()` and `animateView()` instead.
+
+### Tiled photographs <a id="large-photo"></a>
+
+[Zoom into the tiled market photograph](/examples/large-photo/). This example displays the unfolded panorama as one rectangular image. It loads the base layer first, then requests higher resolution tiles for visible areas.
+
+Supply a rectangular pyramid in order of increasing width. Each level specifies its width as `size`, its `height` and its tile edge in pixels. Keep the same aspect ratio up to rounding. The resolver receives face `f` and zero-based level, column and row. Crop partial tiles at the right and bottom edges. The cube converter above produces a different layout.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tiled photograph</title>
+<div id="stage" style="height:70vh"></div>
+<button id="detail" disabled>Look closer</button>
+<button id="reset" disabled>Reset</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
+  const viewer = new Avansel(document.getElementById('stage')).start()
+  const assets = 'https://avansel.github.io/assets/'
+  const detail = document.getElementById('detail')
+  const reset = document.getElementById('reset')
+  viewer.canvas.addEventListener('sceneChanged', () => {
+    detail.removeAttribute('disabled')
+    reset.removeAttribute('disabled')
+  })
+  viewer.setScenes([{
+    id:'city', type:'image', options:{fit:'cover'},
+    levels:[1024,2048,4096].map(size => ({size, height:size/2, tileSize:1024})),
+    source:() => (face,z,x,y) => assets+'media/tiles/'+z+'/'+face+'/'+x+'_'+y+'.jpg'
+  }])
+  detail.onclick = () => viewer.setFraming({x:0.25, y:0.43, zoom:3})
+  reset.onclick = () => viewer.resetFraming()
+</script>
+</html>
+```
+
+### Flat video <a id="video"></a>
+
+[Play the flat video](/examples/video/). The same fitting, pan and zoom controls apply while playing and paused. A video starts paused. With `defer:true`, supply a poster so the viewer can show a frame without requesting the clip until the first play or seek.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat video</title>
+<div id="stage" style="height:70vh"></div>
+<button id="play" disabled>Play or pause</button>
+<button id="seek" disabled>Jump to 4 seconds</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
+  const viewer = new Avansel(document.getElementById('stage')).start()
+  const assets = 'https://avansel.github.io/assets/'
+  const play = document.getElementById('play')
+  const seek = document.getElementById('seek')
+  viewer.canvas.addEventListener('sceneChanged', () => {
+    play.removeAttribute('disabled')
+    seek.removeAttribute('disabled')
+  })
+  viewer.setScenes([{
+    id:'lake', type:'video', source:assets+'media/lake.webm',
+    options:{fit:'cover', poster:assets+'media/lake.jpg', defer:true}
+  }])
+  play.onclick = async () => {
+    const clip = viewer.media
+    if (!clip) return
+    if (!clip.paused) return clip.pause()
+    try { await (clip.ended ? clip.replay() : clip.play()) }
+    catch (error) { console.warn(error) }
+  }
+  seek.onclick = () => viewer.media?.seek(4)
+</script>
+</html>
+```
+
+Read [viewer.media](/api/#media) again after a scene change. The handle exposes `currentTime`, `duration` (possibly NaN before metadata), `paused`, `ended`, `loop`, `volume` and `muted`. Use `seek(seconds)`, `setLoop(true)`, `setMuted(true)` and `setVolume(0.5)`. The default volume is 1, mute and loop are off. Call `play()` from a user action and handle rejection. `viewer.stop()` stops rendering independently of playback. Use `viewer.destroy()` to release everything on unmount.
+
+### 360° video <a id="video360"></a>
+
+[Look around the northern lights](/examples/video360/). Drag, pinch and zoom during playback, on pause or on the last frame. Use a full mono 2∶1 equirectangular video with a matching poster. The default seam is at longitude 0° and the center is at 180°. As with a sphere, you can configure `align`, `yawOffset`, `minFov`, hotspots and polygons.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>360° video</title>
+<div id="stage" style="height:70vh"></div>
+<button id="play" disabled>Play or pause</button>
+<button id="turn" disabled>Turn right</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
+  const viewer = new Avansel(document.getElementById('stage')).start()
+  const assets = 'https://avansel.github.io/assets/'
+  const play = document.getElementById('play')
+  const turn = document.getElementById('turn')
+  viewer.canvas.addEventListener('sceneChanged', () => {
+    play.removeAttribute('disabled')
+    turn.removeAttribute('disabled')
+  })
+  viewer.setScenes([{
+    id:'sky', type:'video360', source:assets+'media/aurora.webm',
+    view:{lng:190, lat:12, fov:72},
+    options:{poster:assets+'media/aurora.jpg', defer:true, minFov:25}
+  }])
+  play.onclick = async () => {
+    const clip = viewer.media
+    if (!clip) return
+    if (!clip.paused) return clip.pause()
+    try { await (clip.ended ? clip.replay() : clip.play()) }
+    catch (error) { console.warn(error) }
+  }
+  turn.onclick = () => viewer.setView({lng:viewer.getView().lng+90})
+</script>
+</html>
+```
+
+These examples use WebM with VP9. Check codec and resolution support on your target devices. Serve the correct MIME type and HTTP byte ranges for seeking. Cross-origin posters, media and range responses must allow anonymous CORS. For sensors, serve over HTTPS or localhost.
+
+### Media inserts <a id="media-inserts"></a>
+
+[Compare both placements](/examples/media-inserts/). Select the hotspot for an overlay or use Place screen to anchor a clip where you are looking. An overlay pauses the scene video and locks camera input. Close it or press Escape to restore the view and resume a previously playing video. Independent tracks keep playing.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media inserts</title>
+<div id="stage" style="height:70vh"></div>
+<button id="place" disabled>Place screen</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
+  const viewer = new Avansel(document.getElementById('stage')).start()
+  const assets = 'https://avansel.github.io/assets/'
+  const place = document.getElementById('place')
+  viewer.canvas.addEventListener('sceneChanged', () => {
+    place.removeAttribute('disabled')
+  })
+  viewer.setScenes([{
+    id:'street', type:'sphere', source:assets+'images/poznan/avenue.jpg',
+    view:{lng:273.5, lat:5, fov:71},
+    hotspots:[{id:'watch', lng:273.5, lat:4, label:'Watch', insert:{
+      type:'video', placement:'overlay', label:'Northern lights',
+      source:assets+'media/lake.webm'
+    }}]
+  }])
+  place.onclick = () => {
+    const {lng, lat} = viewer.getView()
+    viewer.openMedia({
+      type:'video', placement:'world', label:'Northern lights',
+      source:assets+'media/lake.webm', lng, lat, width:40,
+      labels:{play:'Start', pause:'Pause', close:'Dismiss'}
+    })
+  }
+</script>
+</html>
+```
+
+A hotspot can have a target or an insert. Cancel `hotspotClick` to handle it yourself. Set `type:'image'` for a still. World width and optional height are angles between 0° and 180°, exclusive. Omit height to preserve aspect ratio. A new insert replaces the previous one. Access the video through `viewer.insertMedia`. Use `closeMedia()` to dismiss it.
+
+### Audio mixer <a id="audio"></a>
+
+[Listen to the audio mixer](/examples/audio/). Play the fountain, then start the guide. The mixer lowers the water to 25% over 0.2 seconds. When the voice pauses or ends, the water returns to its previous level.
+
+```html
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audio mixer</title>
+<div id="stage" style="height:70vh"></div>
+<button id="water" disabled>Play or pause fountain</button>
+<button id="voice" disabled>Play or pause guide</button>
+<script type="module">
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
+  const viewer = new Avansel(document.getElementById('stage')).start()
+  const assets = 'https://avansel.github.io/assets/'
+  const water = document.getElementById('water')
+  const voice = document.getElementById('voice')
+  viewer.canvas.addEventListener('sceneChanged', () => {
+    water.removeAttribute('disabled')
+    voice.removeAttribute('disabled')
+  })
+  viewer.setScenes([{
+    id:'fountain', type:'sphere', source:assets+'images/poznan/fountain.jpg',
+    view:{lng:223, lat:9, fov:88}
+  }])
+  const {audio} = viewer
+  audio.setDucking(0.25, 0.2)
+  async function toggleTrack(id, kind, file) {
+    try {
+      await audio.unlock()
+      const track = audio.getTrack(id) ?? audio.addTrack({
+        id, kind, source:assets+'media/'+file, loop:kind==='ambience'
+      })
+      if (!track.paused) return track.pause()
+      await (track.ended ? track.replay() : track.play())
+    } catch (error) { console.warn(error) }
+  }
+  water.onclick = () => toggleTrack('water', 'ambience', 'fountain.wav')
+  voice.onclick = () => toggleTrack('voice', 'narration', 'guide.wav')
+</script>
+</html>
+```
+
+Call `audio.unlock()` directly from a gesture. Add scene tracks after the scene loads. Use unique IDs. Tracks start paused and share the [playback controls](/api/#Playback). Set `scope:'tour'` to keep a track across successful scene changes, or `removeTrack(id)` to release it. The initial `offset` is in seconds. Replay and looping start at zero.
+
+- `audio.setVolume(0.8)` and `audio.setMuted(true)` cover tracks and native video sound. Volume ranges from 0 to 1. Native video volume depends on platform support. Use PCM WAV or another Web Audio compatible source for separate tracks.
+- `track.fadeTo(0.4, 1.5)` changes gain over 1.5 seconds. Set `direction:{lng:90,lat:0}` on a track to pan it in stereo relative to the camera heading.
+- `narration` lowers `music` and `ambience` until the last audible voice stops. Effects and video retain their levels. Set `language:'en'` on a narration track and call `audio.setLanguage('en')` to pause other tagged voices. Start the chosen track explicitly. Pass null to clear the selection.
+
+### Playback events <a id="media-events"></a>
+
+Subscribe on `viewer.canvas`. For [mediaReady](/api/#mediaReady), [mediaChange](/api/#mediaChange), [mediaEnded](/api/#mediaEnded), [mediaBlocked](/api/#mediaBlocked) and [mediaError](/api/#mediaError), inspect `event.detail.role` for `scene`, `insert` or `track`. A poster and a decoded frame can each signal readiness. [insertChanged](/api/#insertChanged) reports opening, ready and closed. Initial loading failures still use [panoError](/api/#panoError) and `retry()`. A failed replacement leaves the current scene available.
 
 ## Camera and clicks <a id="camera"></a>
 
@@ -232,7 +495,7 @@ Call `viewer.withTween(false)` for immediate dragging and zoom in either mode. T
 ```html
 <div id="avenue" style="height: 420px"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#avenue'))
   viewer.setMouseHover({ enabled: true, maxAngle: 2, smoothing: 0.18 })
     .sphere('/assets/images/poznan/avenue.jpg')
@@ -375,7 +638,7 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
 <button id="play" disabled>Play</button>
 <button id="stop">Cancel</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
 
   const host = document.querySelector('#view')
   const viewer = new Avansel(host)
@@ -431,7 +694,7 @@ The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 w
 <button id="center">Recenter</button>
 <output id="status" aria-live="polite"></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const status = document.querySelector('#status')
   const toggle = document.querySelector('#toggle')
@@ -503,7 +766,7 @@ Set `northLng` to the local longitude of a shared reference such as the same hal
 <button id="keep">Keep direction</button>
 <button id="custom">Custom view</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.11.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.12.0/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const images = 'https://avansel.github.io/assets/images/poznan/'
   /** @type {import('avansel').SceneSpec[]} */
