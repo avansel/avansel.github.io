@@ -209,6 +209,12 @@ async function checkGuided(browser) {
   assert.ok(await button('back').isDisabled())
   await button('play').click()
   await page.waitForFunction(()=>document.querySelector('progress').value>0)
+  // The street name enters from the right. It should keep its width throughout the pan.
+  const label = await find('.avansel-label:visible').evaluate(el=>{
+    const {left,right,width,height} = el.getBoundingClientRect()
+    return {margin:Math.min(left,innerWidth-right),width,height}
+  })
+  assert.ok(label.margin>=7 && label.width>100 && label.height<50, JSON.stringify(label))
   await button('play').click()
   await page.waitForFunction(()=>window.stopState.state==='paused')
   await button('next').click()
