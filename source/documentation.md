@@ -1,13 +1,13 @@
 ---
 extends: _layouts.docs
 section: body
-title: "Avansel Viewer 0.13.0 documentation"
+title: "Avansel Viewer 0.13.1 documentation"
 description: "Install the viewer, prepare tiled panoramas and combine photos, 360° video and sound in a tour."
 ---
 
 # Quick start <a id="start-here"></a>
 
-[Search the 0.13.0 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
+[Search the 0.13.1 API reference](/api/) · [Run methods and inspect events](/examples/api/) · [Browser testing](/api/#compatibility)
 
 [Take a narrated walk](#guided-tours) or [play a sequence automatically](#continuous). The examples follow a [four-scene walk in Poznań](/examples/tour/). Start with a single photograph, then [connect two views of the fountain](#navigation). To build the same walk in Studio, use the [English guide](https://avansel.com/en/help/walk) or [инструкцию на русском](https://avansel.com/ru/help/walk).
 
@@ -22,7 +22,7 @@ Save the following code as `index.html` and serve it over HTTP or HTTPS. In the 
 <style>body { margin: 0 } #pano { height: 100vh }</style>
 <div id="pano"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
 
   const viewer = new Avansel(document.querySelector('#pano'))
   viewer.sphere('https://avansel.github.io/assets/images/poznan/avenue.jpg', {minFov:12}).start()
@@ -34,10 +34,10 @@ Save the following code as `index.html` and serve it over HTTP or HTTPS. In the 
 
 ### npm <a id="npm"></a>
 
-Install the [0.13.0 release](https://github.com/avansel/viewer/releases/tag/v0.13.0) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
+Install the [0.13.1 release](https://github.com/avansel/viewer/releases/tag/v0.13.1) directly from GitHub. The package includes TypeScript declarations and a local conversion script.
 
 ```sh
-npm install https://github.com/avansel/viewer/releases/download/v0.13.0/avansel-0.13.0.tgz
+npm install https://github.com/avansel/viewer/releases/download/v0.13.1/avansel-0.13.1.tgz
 ```
 
 ```js
@@ -49,7 +49,7 @@ viewer.start()
 
 ### Browser module <a id="cdn"></a>
 
-The quick start uses a [standalone ES module](/assets/build/avansel-0.13.0/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
+The quick start uses a [standalone ES module](/assets/build/avansel-0.13.1/avansel.js) with Three.js bundled. You can host this file yourself. For images served from another origin, allow your application's origin in the server's CORS response.
 
 ## Single panorama <a id="single-panorama"></a>
 
@@ -81,7 +81,7 @@ This program takes the central half of the original in each direction. For a JPE
 <title>Partial panorama in Poznań</title>
 <div id="pano" style="height: 80vh"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const photo = new Image()
   photo.crossOrigin = 'anonymous'
@@ -122,7 +122,7 @@ Save this example as an HTML file and serve it over HTTP or HTTPS. Use the butto
 <button id="saved">Saved view</button>
 <output id="angle"></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const photo = 'https://avansel.github.io/assets/images/poznan/square.jpg'
   const view = {lat: 6, lng: 174, fov: 42}
@@ -175,7 +175,7 @@ Use a 2:1 equirectangular JPEG, Node.js, FFmpeg with the v360 filter and ImageMa
 node node_modules/avansel/examples/convert.mjs panorama.jpg tiles
 ```
 
-The [conversion script](https://github.com/avansel/viewer/blob/v0.13.0/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
+The [conversion script](https://github.com/avansel/viewer/blob/v0.13.1/examples/convert.mjs) runs locally. It writes 30 JPEGs. Serve the resulting directory at `/tiles/`. The six faces are front, right, back, left, up and down. Each face has one base tile and four detail tiles ordered from left to right, then top to bottom.
 
 ```js
 viewer.multires([
@@ -207,7 +207,7 @@ Save this page and serve it over HTTP. The first stop loads paused so the visito
 <title>A walk through Poznań</title>
 <div id="stage" style="height:85vh"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const assets = 'https://avansel.github.io/assets/'
   const city = assets + 'images/poznan/'
@@ -267,6 +267,8 @@ All times are seconds from the start of the scene. A [camera path](/api/#CameraT
 * Give each [cue](/api/#TimelineCue) a unique ID. It is visible from `start` up to, but excluding, `end`. Use `title` or `description` for text on screen, `label` for a direction in a panorama, and `caption` for a subtitle with a language code. Text is plain. A `marker` lets the host react through [timelineCues](/api/#timelineCues). An `insert` displays a timed photo or clip.
 * `viewer.captions.setEnabled(false)` hides subtitles. `viewer.captions.setLanguage('en')` changes the subtitle preference. Choose the voice separately with `viewer.audio.setLanguage('en')`. Master mute leaves the text visible.
 
+Watch the street name in the [custom controls example](/examples/custom-controls/). Near the left or right edge, the label shifts inward so it stays readable. Long names wrap at 60% of the viewer width. A label disappears when its direction leaves the frame or when it would cover a hotspot, another label or a reserved area.
+
 Read [viewer.timeline](/api/#timeline) again on `sceneChanged`. For a single timed scene, use its `play()`, `pause()`, `seek(seconds)` and `replay()` methods. Listen for [timelineError](/api/#timelineError) to report a failed source. If playback is blocked, offer a Play button that calls `play()` from a gesture.
 
 ### Continuous playback <a id="continuous"></a>
@@ -281,7 +283,7 @@ In [Northern lights](/examples/continuous/) a five-second excerpt leads into a 3
 <title>Northern lights</title>
 <div id="stage" style="height:85vh"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const media = 'https://avansel.github.io/assets/media/'
   viewer.setRoute([
@@ -347,7 +349,7 @@ For external buttons, omit `mountControls()`. This complete example reads [route
 <button id="next" disabled>Next</button>
 <output></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const city = 'https://avansel.github.io/assets/images/poznan/'
   const back = document.querySelector('button#back')
@@ -394,7 +396,7 @@ For external buttons, omit `mountControls()`. This complete example reads [route
 
 If controls overlap the panorama, reserve space for text with `--avansel-safe-top` and `--avansel-safe-bottom` on the viewer container. To embed fullscreen controls, give the iframe a title and fullscreen permission. Calling `setScenes` replaces the route and removes its toolbar. Remove host listeners and call `viewer.destroy()` when leaving the page.
 
-The [release examples](https://github.com/avansel/viewer/tree/v0.13.0/examples) include a local timeline, a JSON file, camera and caption guides, and two ways to control the same route.
+The [release examples](https://github.com/avansel/viewer/tree/v0.13.1/examples) include a local timeline, a JSON file, camera and caption guides, and two ways to control the same route.
 
 ## Multimedia <a id="media"></a>
 
@@ -418,7 +420,7 @@ Each program below is a complete page. Copy it into an HTML file and serve it ov
 <button id="pan" disabled>Pan across</button>
 <button id="reset" disabled>Reset</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const assets = 'https://avansel.github.io/assets/'
   const pan = document.getElementById('pan')
@@ -459,7 +461,7 @@ Supply a rectangular pyramid in order of increasing width. Each level specifies 
 <button id="detail" disabled>Look closer</button>
 <button id="reset" disabled>Reset</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const assets = 'https://avansel.github.io/assets/'
   const detail = document.getElementById('detail')
@@ -493,7 +495,7 @@ Supply a rectangular pyramid in order of increasing width. Each level specifies 
 <button id="play" disabled>Play or pause</button>
 <button id="seek" disabled>Jump to 4 seconds</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const assets = 'https://avansel.github.io/assets/'
   const play = document.getElementById('play')
@@ -534,7 +536,7 @@ Read [viewer.media](/api/#media) again after a scene change. The handle exposes 
 <button id="play" disabled>Play or pause</button>
 <button id="turn" disabled>Turn right</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const assets = 'https://avansel.github.io/assets/'
   const play = document.getElementById('play')
@@ -575,7 +577,7 @@ These examples use WebM with VP9. Check codec and resolution support on your tar
 <div id="stage" style="height:70vh"></div>
 <button id="place" disabled>Place screen</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const assets = 'https://avansel.github.io/assets/'
   const place = document.getElementById('place')
@@ -618,7 +620,7 @@ A hotspot can have a target or an insert. Cancel `hotspotClick` to handle it you
 <button id="water" disabled>Play or pause fountain</button>
 <button id="voice" disabled>Play or pause guide</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.getElementById('stage')).start()
   const assets = 'https://avansel.github.io/assets/'
   const water = document.getElementById('water')
@@ -702,7 +704,7 @@ Call `viewer.withTween(false)` for immediate dragging and zoom in either mode. T
 ```html
 <div id="avenue" style="height: 420px"></div>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.querySelector('#avenue'))
   viewer.setMouseHover({ enabled: true, maxAngle: 2, smoothing: 0.18 })
     .sphere('/assets/images/poznan/avenue.jpg')
@@ -845,7 +847,7 @@ Save this as `index.html` and serve it over HTTP or HTTPS. The same API is avail
 <button id="play" disabled>Play</button>
 <button id="stop">Cancel</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
 
   const host = document.querySelector('#view')
   const viewer = new Avansel(host)
@@ -901,7 +903,7 @@ The automated Linux test matrix covers Chromium 141, Firefox 142 and WebKit 26 w
 <button id="center">Recenter</button>
 <output id="status" aria-live="polite"></output>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const status = document.querySelector('#status')
   const toggle = document.querySelector('#toggle')
@@ -973,7 +975,7 @@ Set `northLng` to the local longitude of a shared reference such as the same hal
 <button id="keep">Keep direction</button>
 <button id="custom">Custom view</button>
 <script type="module">
-  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.0/avansel.js'
+  import { Avansel } from 'https://avansel.github.io/assets/build/avansel-0.13.1/avansel.js'
   const viewer = new Avansel(document.querySelector('#pano'))
   const images = 'https://avansel.github.io/assets/images/poznan/'
   /** @type {import('avansel').SceneSpec[]} */
